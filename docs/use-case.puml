@@ -1,0 +1,67 @@
+@startuml CampusFix use cases
+' Render with PlantUML (VS Code "PlantUML" extension or plantuml.com). Matches the use case slide.
+left to right direction
+skinparam packageStyle rectangle
+
+actor Student
+actor "Class Teacher" as Teacher
+actor Coordinator
+actor "Department staff" as Dept
+actor Principal
+actor Admin
+actor "AI service" as AI <<system>>
+actor "Escalation timer" as Timer <<system>>
+
+rectangle "CampusFix system" {
+  usecase "Report issue" as UC1
+  usecase "Upvote issue" as UC2
+  usecase "Track issue & timeline" as UC3
+  usecase "Receive notifications" as UC4
+  usecase "Verify & forward (L1)" as UC5
+  usecase "Reject issue (L1 / L2)" as UC6
+  usecase "Attach photos" as UC7
+  usecase "Suggest category & priority" as UC8
+  usecase "Detect similar issues" as UC9
+  usecase "Flag inappropriate content" as UC10
+  usecase "Escalate overdue issue" as UC11
+  usecase "Send deadline reminder" as UC12
+  usecase "Assign department (L2)" as UC13
+  usecase "Update status & resolve (L3)" as UC14
+  usecase "View overdue dashboard" as UC15
+  usecase "Reassign escalated issue" as UC16
+  usecase "Manage users & structure" as UC17
+  usecase "Configure deadlines" as UC18
+  usecase "Moderate flagged reports" as UC19
+  usecase "View analytics" as UC20
+}
+
+Student --> UC1
+Student --> UC2
+Student --> UC3
+Student --> UC4
+Teacher --> UC1
+Teacher --> UC3
+Teacher --> UC4
+Teacher --> UC5
+Teacher --> UC6
+Coordinator --> UC13
+Coordinator --> UC6
+Dept --> UC14
+Principal --> UC15
+Principal --> UC16
+Admin --> UC17
+Admin --> UC18
+Admin --> UC19
+Admin --> UC20
+
+UC1 .> UC8 : <<include>>
+UC1 .> UC9 : <<include>>
+UC1 .> UC10 : <<include>>
+UC7 .> UC1 : <<extend>>
+
+AI --> UC8
+AI --> UC9
+AI --> UC10
+Timer --> UC11
+Timer --> UC12
+@enduml

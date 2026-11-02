@@ -1,0 +1,162 @@
+openapi: 3.0.3
+info:
+  title: CampusFix API
+  version: 0.1.0
+  description: >
+    Sprint 1 contract draft, shared by frontend, backend and AI. Endpoints are marked with the sprint that
+    implements them. All endpoints except /auth/* and /health need `Authorization: Bearer <JWT>`.
+servers:
+  - url: http://localhost:4000/api
+tags:
+  - name: system
+  - name: auth
+  - name: issues
+  - name: workflow
+  - name: admin
+paths:
+  /health:
+    get: { tags: [system], summary: Liveness (Sprint 1), responses: { '200': { description: OK } } }
+  /health/db:
+    get: { tags: [system], summary: Database readiness (Sprint 1), responses: { '200': { description: OK }, '503': { description: DB unreachable } } }
+
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: Log in with student/staff ID and password (Sprint 2)
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, required: [loginId, password], properties: { loginId: { type: string }, password: { type: string } } }
+      responses:
+        '200': { description: JWT + user, content: { application/json: { schema: { $ref: '#/components/schemas/Session' } } } }
+        '401': { description: Wrong ID or password }
+  /auth/me:
+    get: { tags: [auth], summary: Current user (Sprint 2), responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } } } }
+
+  /issues:
+    post:
+      tags: [issues]
+      summary: Report an issue (Sprint 2). Routed to L1 (or L2 when a teacher reports).
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [title, description]
+              properties:
+                title: { type: string, maxLength: 120 }
+                description: { type: string, maxLength: 2000 }
+                locationId: { type: integer }
+                categoryId: { type: integer, description: Reporter's choice; defaults to the AI suggestion }
+                priority: { $ref: '#/components/schemas/Priority' }
+                images: { type: array, maxItems: 3, items: { type: string, format: binary } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Issue' } } } }
+    get:
+      tags: [issues]
+      summary: List issues visible to the caller (Sprint 2)
+      parameters:
+        - { name: mine, in: query, schema: { type: boolean } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/IssueStatus' } }
+        - { name: categoryId, in: query, schema: { type: integer } }
+      responses: { '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Issue' } } } } } }
+  /issues/check-similar:
+    post:
+      tags: [issues]
+      summary: Suggested category/priority + similar open issues, before submit (Sprint 3)
+      requestBody: { content: { application/json: { schema: { type: object, properties: { title: { type: string }, description: { type: string }, locationId: { type: integer } } } } } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  suggestedCategoryId: { type: integer }
+                  suggestedPriority: { $ref: '#/components/schemas/Priority' }
+                  confidence: { type: number }
+                  similar: { type: array, items: { type: object, properties: { issue: { $ref: '#/components/schemas/Issue' }, score: { type: number } } } }
+  /issues/{code}:
+    get: { tags: [issues], summary: Issue detail with timeline (Sprint 2/4), parameters: [ { $ref: '#/components/parameters/code' } ], responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/IssueDetail' } } } } } }
+  /issues/{code}/upvote:
+    post: { tags: [issues], summary: Support an issue, one per user (Sprint 3), parameters: [ { $ref: '#/components/parameters/code' } ], responses: { '204': { description: OK } } }
+    delete: { tags: [issues], summary: Remove support (Sprint 3), parameters: [ { $ref: '#/components/parameters/code' } ], responses: { '204': { description: OK } } }
+
+  /queue:
+    get: { tags: [workflow], summary: Issues waiting at the caller's level, oldest deadline first (Sprint 4), responses: { '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Issue' } } } } } } }
+  /issues/{code}/forward:
+    post: { tags: [workflow], summary: L1 forwards to L2 (Sprint 4), parameters: [ { $ref: '#/components/parameters/code' } ], requestBody: { content: { application/json: { schema: { type: object, properties: { priority: { $ref: '#/components/schemas/Priority' }, note: { type: string } } } } } }, responses: { '200': { description: OK } } }
+  /issues/{code}/reject:
+    post: { tags: [workflow], summary: L1 or L2 rejects with a reason (Sprint 4), parameters: [ { $ref: '#/components/parameters/code' } ], requestBody: { content: { application/json: { schema: { type: object, required: [reason], properties: { reason: { type: string } } } } } }, responses: { '200': { description: OK } } }
+  /issues/{code}/assign:
+    post: { tags: [workflow], summary: L2 (or Principal) assigns a department (Sprint 4), parameters: [ { $ref: '#/components/parameters/code' } ], requestBody: { content: { application/json: { schema: { type: object, required: [departmentId], properties: { departmentId: { type: integer }, assigneeId: { type: integer }, note: { type: string } } } } } }, responses: { '200': { description: OK } } }
+  /issues/{code}/status:
+    patch: { tags: [workflow], summary: L3 sets IN_PROGRESS or RESOLVED (Sprint 4), parameters: [ { $ref: '#/components/parameters/code' } ], requestBody: { content: { multipart/form-data: { schema: { type: object, required: [status], properties: { status: { $ref: '#/components/schemas/IssueStatus' }, note: { type: string }, proof: { type: string, format: binary } } } } } }, responses: { '200': { description: OK }, '409': { description: Transition not allowed } } }
+  /oversight/overdue:
+    get: { tags: [workflow], summary: Principal dashboard of overdue and escalated issues (Sprint 5), responses: { '200': { description: OK } } }
+  /notifications:
+    get: { tags: [workflow], summary: My notifications (Sprint 4), responses: { '200': { description: OK } } }
+  /notifications/{id}/read:
+    post: { tags: [workflow], summary: Mark as read (Sprint 4), parameters: [ { name: id, in: path, required: true, schema: { type: integer } } ], responses: { '204': { description: OK } } }
+
+  /admin/sla-policies:
+    get: { tags: [admin], summary: Deadlines by priority (Sprint 5), responses: { '200': { description: OK } } }
+    put: { tags: [admin], summary: Update deadlines (Sprint 5), responses: { '200': { description: OK } } }
+  /admin/moderation:
+    get: { tags: [admin], summary: Flagged issues awaiting review (Sprint 5), responses: { '200': { description: OK } } }
+  /admin/moderation/{flagId}:
+    post: { tags: [admin], summary: Approve, hide or remove (Sprint 5), parameters: [ { name: flagId, in: path, required: true, schema: { type: integer } } ], responses: { '200': { description: OK } } }
+  /admin/analytics:
+    get: { tags: [admin], summary: Counts by category/status, average resolution time, escalations per level (Sprint 5), responses: { '200': { description: OK } } }
+
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    code: { name: code, in: path, required: true, schema: { type: string, example: CF-0001 } }
+  schemas:
+    Role: { type: string, enum: [STUDENT, TEACHER, COORDINATOR, DEPT_STAFF, PRINCIPAL, ADMIN] }
+    Priority: { type: string, enum: [URGENT, NORMAL, LOW] }
+    Level: { type: string, enum: [L1_CLASS_TEACHER, L2_COORDINATOR, L3_DEPARTMENT, PRINCIPAL] }
+    IssueStatus: { type: string, enum: [SUBMITTED, FORWARDED, ASSIGNED, IN_PROGRESS, RESOLVED, REJECTED] }
+    User:
+      type: object
+      properties: { id: { type: integer }, loginId: { type: string }, name: { type: string }, role: { $ref: '#/components/schemas/Role' } }
+    Session:
+      type: object
+      properties: { token: { type: string }, user: { $ref: '#/components/schemas/User' } }
+    Issue:
+      type: object
+      properties:
+        code: { type: string }
+        title: { type: string }
+        priority: { $ref: '#/components/schemas/Priority' }
+        status: { $ref: '#/components/schemas/IssueStatus' }
+        currentLevel: { $ref: '#/components/schemas/Level' }
+        category: { type: string }
+        location: { type: string }
+        dueAt: { type: string, format: date-time }
+        escalationCount: { type: integer }
+        upvotes: { type: integer }
+        createdAt: { type: string, format: date-time }
+    IssueDetail:
+      allOf:
+        - $ref: '#/components/schemas/Issue'
+        - type: object
+          properties:
+            description: { type: string }
+            images: { type: array, items: { type: string } }
+            timeline:
+              type: array
+              items:
+                type: object
+                properties:
+                  type: { type: string }
+                  actor: { type: string, nullable: true, description: null for system escalations }
+                  fromLevel: { $ref: '#/components/schemas/Level' }
+                  toLevel: { $ref: '#/components/schemas/Level' }
+                  note: { type: string }
+                  createdAt: { type: string, format: date-time }
+security:
+  - bearer: []

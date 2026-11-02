@@ -1,0 +1,404 @@
+text,category,priority,duplicate_group
+Ceiling fan in Class 7-B is sparking and smells of burning,Electrical,URGENT,fan-7b
+The fan in 7B makes sparks when switched on,Electrical,URGENT,fan-7b
+Burning smell from the fan in class seven B,Electrical,URGENT,fan-7b
+Light in Class 6-A keeps flickering,Electrical,NORMAL,light-6a
+Tube light in 6A is blinking all day,Electrical,NORMAL,light-6a
+Switch board in the Science Lab is broken and wires are exposed,Electrical,URGENT,
+No electricity in the Library since morning,Electrical,URGENT,
+Socket near the teacher's desk in 9-A does not work,Electrical,NORMAL,
+AC in the Computer Lab is not cooling,Electrical,NORMAL,ac-lab
+Computer Lab air conditioner is broken,Electrical,NORMAL,ac-lab
+Water is leaking from the ceiling of Class 10-A,Plumbing & Water,URGENT,leak-10a
+Rain water dripping from roof in 10A,Plumbing & Water,URGENT,leak-10a
+Ground floor washroom tap is broken and water keeps running,Plumbing & Water,URGENT,tap-gf
+Tap in the ground floor toilet will not close,Plumbing & Water,URGENT,tap-gf
+Drinking water filter near the canteen is empty,Plumbing & Water,NORMAL,
+Toilet flush is not working in the girls' washroom,Plumbing & Water,NORMAL,
+Water cooler on the second floor is not cold,Plumbing & Water,LOW,
+Bench in Class 4-A is broken and a nail is sticking out,Furniture & Building,URGENT,
+Window glass in 3-A is cracked,Furniture & Building,URGENT,glass-3a
+Broken window pane in class 3A,Furniture & Building,URGENT,glass-3a
+Door handle of Class 9-A is loose,Furniture & Building,NORMAL,
+Whiteboard in 6-A is coming off the wall,Furniture & Building,NORMAL,
+Chairs in the Library are wobbly,Furniture & Building,LOW,
+Notice board in the corridor needs repair,Furniture & Building,LOW,
+Wall paint is peeling in the staircase,Furniture & Building,LOW,
+Classroom 7-B was not cleaned this morning,Cleanliness,NORMAL,clean-7b
+7B floor is dirty and nobody swept it,Cleanliness,NORMAL,clean-7b
+Dustbins near the canteen are overflowing,Cleanliness,NORMAL,
+Washroom on the first floor is very dirty,Cleanliness,NORMAL,
+Spider webs on the Library ceiling,Cleanliness,LOW,
+Playground has broken glass pieces,Cleanliness,URGENT,
+Wi-Fi is not working in the Computer Lab,IT & Wi-Fi,NORMAL,wifi-lab
+No internet in the computer lab today,IT & Wi-Fi,NORMAL,wifi-lab
+Staff room Wi-Fi is very slow,IT & Wi-Fi,LOW,
+Three computers in the lab do not turn on,IT & Wi-Fi,NORMAL,
+I cannot log in to the school portal,IT & Wi-Fi,NORMAL,
+Printer in the office is jammed,IT & Wi-Fi,NORMAL,
+Projector in Class 9-A shows no picture,Projector & Lab Equipment,NORMAL,proj-9a
+The 9A projector is not displaying anything,Projector & Lab Equipment,NORMAL,proj-9a
+Microscope in the Science Lab is broken,Projector & Lab Equipment,NORMAL,
+Speaker in the auditorium makes a loud noise,Projector & Lab Equipment,LOW,
+Smart board pen in 10-A is missing,Projector & Lab Equipment,LOW,
+School bus on the Mirpur 11 route came 40 minutes late,Transport,NORMAL,bus-late
+Bus for Mirpur 11 was very late today,Transport,NORMAL,bus-late
+The bus driver was driving too fast,Transport,URGENT,
+Bus seat belts are broken,Transport,URGENT,
+Bus did not stop at my pickup point,Transport,NORMAL,
+My fee receipt shows the wrong amount,Fees & Administration,NORMAL,
+I have not received my ID card yet,Fees & Administration,LOW,
+Exam admit card has a spelling mistake in my name,Fees & Administration,NORMAL,
+Library card is not working,Fees & Administration,LOW,
+Canteen food was stale today,Other,NORMAL,
+Stray dog inside the playground,Other,URGENT,
+Lost and found box is missing from the office,Other,LOW,
+Too much noise from construction next to the school during class,Other,LOW,
+Ceiling fan in Class 3-A is sparking,Electrical,URGENT,t0c0-3-a
+Sparks coming from the fan in 3-A,Electrical,URGENT,t0c0-3-a
+The fan of 3-A gives sparks and smells burnt,Electrical,URGENT,t0c0-3-a
+Ceiling fan in Class 4-A is sparking,Electrical,URGENT,t0c0-4-a
+Sparks coming from the fan in 4-A,Electrical,URGENT,t0c0-4-a
+The fan of 4-A gives sparks and smells burnt,Electrical,URGENT,t0c0-4-a
+Ceiling fan in Class 6-A is sparking,Electrical,URGENT,t0c0-6-a
+Sparks coming from the fan in 6-A,Electrical,URGENT,t0c0-6-a
+The fan of 6-A gives sparks and smells burnt,Electrical,URGENT,t0c0-6-a
+Ceiling fan in Class 7-B is sparking,Electrical,URGENT,t0c0-7-b
+Sparks coming from the fan in 7-B,Electrical,URGENT,t0c0-7-b
+The fan of 7-B gives sparks and smells burnt,Electrical,URGENT,t0c0-7-b
+Ceiling fan in Class 9-A is sparking,Electrical,URGENT,t0c0-9-a
+Sparks coming from the fan in 9-A,Electrical,URGENT,t0c0-9-a
+The fan of 9-A gives sparks and smells burnt,Electrical,URGENT,t0c0-9-a
+Ceiling fan in Class 10-A is sparking,Electrical,URGENT,t0c0-10-a
+Sparks coming from the fan in 10-A,Electrical,URGENT,t0c0-10-a
+The fan of 10-A gives sparks and smells burnt,Electrical,URGENT,t0c0-10-a
+Exposed wires hanging near the door of 3-A,Electrical,URGENT,t0c1-3-a
+Live wires are open near the switchboard in Class 3-A,Electrical,URGENT,t0c1-3-a
+Exposed wires hanging near the door of 4-A,Electrical,URGENT,t0c1-4-a
+Live wires are open near the switchboard in Class 4-A,Electrical,URGENT,t0c1-4-a
+Exposed wires hanging near the door of 6-A,Electrical,URGENT,t0c1-6-a
+Live wires are open near the switchboard in Class 6-A,Electrical,URGENT,t0c1-6-a
+Exposed wires hanging near the door of 7-B,Electrical,URGENT,t0c1-7-b
+Live wires are open near the switchboard in Class 7-B,Electrical,URGENT,t0c1-7-b
+Exposed wires hanging near the door of 9-A,Electrical,URGENT,t0c1-9-a
+Live wires are open near the switchboard in Class 9-A,Electrical,URGENT,t0c1-9-a
+Exposed wires hanging near the door of 10-A,Electrical,URGENT,t0c1-10-a
+Live wires are open near the switchboard in Class 10-A,Electrical,URGENT,t0c1-10-a
+Fan in Class 3-A is not working,Electrical,NORMAL,t1c0-3-a
+The ceiling fan of 3-A does not turn on,Electrical,NORMAL,t1c0-3-a
+3-A fan stopped working,Electrical,NORMAL,t1c0-3-a
+Fan in Class 4-A is not working,Electrical,NORMAL,t1c0-4-a
+The ceiling fan of 4-A does not turn on,Electrical,NORMAL,t1c0-4-a
+4-A fan stopped working,Electrical,NORMAL,t1c0-4-a
+Fan in Class 6-A is not working,Electrical,NORMAL,t1c0-6-a
+The ceiling fan of 6-A does not turn on,Electrical,NORMAL,t1c0-6-a
+6-A fan stopped working,Electrical,NORMAL,t1c0-6-a
+Fan in Class 7-B is not working,Electrical,NORMAL,t1c0-7-b
+The ceiling fan of 7-B does not turn on,Electrical,NORMAL,t1c0-7-b
+7-B fan stopped working,Electrical,NORMAL,t1c0-7-b
+Fan in Class 9-A is not working,Electrical,NORMAL,t1c0-9-a
+The ceiling fan of 9-A does not turn on,Electrical,NORMAL,t1c0-9-a
+9-A fan stopped working,Electrical,NORMAL,t1c0-9-a
+Fan in Class 10-A is not working,Electrical,NORMAL,t1c0-10-a
+The ceiling fan of 10-A does not turn on,Electrical,NORMAL,t1c0-10-a
+10-A fan stopped working,Electrical,NORMAL,t1c0-10-a
+Lights in Class 3-A keep flickering,Electrical,NORMAL,t1c1-3-a
+Tube lights are blinking in 3-A,Electrical,NORMAL,t1c1-3-a
+Lights in Class 4-A keep flickering,Electrical,NORMAL,t1c1-4-a
+Tube lights are blinking in 4-A,Electrical,NORMAL,t1c1-4-a
+Lights in Class 6-A keep flickering,Electrical,NORMAL,t1c1-6-a
+Tube lights are blinking in 6-A,Electrical,NORMAL,t1c1-6-a
+Lights in Class 7-B keep flickering,Electrical,NORMAL,t1c1-7-b
+Tube lights are blinking in 7-B,Electrical,NORMAL,t1c1-7-b
+Lights in Class 9-A keep flickering,Electrical,NORMAL,t1c1-9-a
+Tube lights are blinking in 9-A,Electrical,NORMAL,t1c1-9-a
+Lights in Class 10-A keep flickering,Electrical,NORMAL,t1c1-10-a
+Tube lights are blinking in 10-A,Electrical,NORMAL,t1c1-10-a
+The air conditioner in the Computer Lab is broken,Electrical,NORMAL,t2c0-computer-lab
+AC in the Science Lab is not cooling,Electrical,NORMAL,t2c0-science-lab
+The air conditioner in the Science Lab is broken,Electrical,NORMAL,t2c0-science-lab
+AC in the Library is not cooling,Electrical,NORMAL,t2c0-library
+The air conditioner in the Library is broken,Electrical,NORMAL,t2c0-library
+AC in the Canteen is not cooling,Electrical,NORMAL,t2c0-canteen
+The air conditioner in the Canteen is broken,Electrical,NORMAL,t2c0-canteen
+AC in the Staff Room is not cooling,Electrical,NORMAL,t2c0-staff-room
+The air conditioner in the Staff Room is broken,Electrical,NORMAL,t2c0-staff-room
+AC in the Auditorium is not cooling,Electrical,NORMAL,t2c0-auditorium
+The air conditioner in the Auditorium is broken,Electrical,NORMAL,t2c0-auditorium
+No power in the Computer Lab sockets,Electrical,NORMAL,t2c1-computer-lab
+Plug points in the Computer Lab have no electricity,Electrical,NORMAL,t2c1-computer-lab
+No power in the Science Lab sockets,Electrical,NORMAL,t2c1-science-lab
+Plug points in the Science Lab have no electricity,Electrical,NORMAL,t2c1-science-lab
+No power in the Library sockets,Electrical,NORMAL,t2c1-library
+Plug points in the Library have no electricity,Electrical,NORMAL,t2c1-library
+No power in the Canteen sockets,Electrical,NORMAL,t2c1-canteen
+Plug points in the Canteen have no electricity,Electrical,NORMAL,t2c1-canteen
+No power in the Staff Room sockets,Electrical,NORMAL,t2c1-staff-room
+Plug points in the Staff Room have no electricity,Electrical,NORMAL,t2c1-staff-room
+No power in the Auditorium sockets,Electrical,NORMAL,t2c1-auditorium
+Plug points in the Auditorium have no electricity,Electrical,NORMAL,t2c1-auditorium
+Water overflowing in the ground floor washroom,Plumbing & Water,URGENT,t3c0-ground-floor-washroom
+"Pipe burst in the ground floor washroom, floor is flooded",Plumbing & Water,URGENT,t3c0-ground-floor-washroom
+Water overflowing in the first floor washroom,Plumbing & Water,URGENT,t3c0-first-floor-washroom
+"Pipe burst in the first floor washroom, floor is flooded",Plumbing & Water,URGENT,t3c0-first-floor-washroom
+Water overflowing in the girls' washroom,Plumbing & Water,URGENT,t3c0-girls--washroom
+"Pipe burst in the girls' washroom, floor is flooded",Plumbing & Water,URGENT,t3c0-girls--washroom
+Water overflowing in the boys' washroom,Plumbing & Water,URGENT,t3c0-boys--washroom
+"Pipe burst in the boys' washroom, floor is flooded",Plumbing & Water,URGENT,t3c0-boys--washroom
+Tap in the ground floor washroom will not close and water keeps running,Plumbing & Water,URGENT,t3c1-ground-floor-washroom
+The ground floor washroom tap is broken and wasting water,Plumbing & Water,URGENT,t3c1-ground-floor-washroom
+Tap in the first floor washroom will not close and water keeps running,Plumbing & Water,URGENT,t3c1-first-floor-washroom
+The first floor washroom tap is broken and wasting water,Plumbing & Water,URGENT,t3c1-first-floor-washroom
+Tap in the girls' washroom will not close and water keeps running,Plumbing & Water,URGENT,t3c1-girls--washroom
+The girls' washroom tap is broken and wasting water,Plumbing & Water,URGENT,t3c1-girls--washroom
+Tap in the boys' washroom will not close and water keeps running,Plumbing & Water,URGENT,t3c1-boys--washroom
+The boys' washroom tap is broken and wasting water,Plumbing & Water,URGENT,t3c1-boys--washroom
+Flush not working in the ground floor washroom,Plumbing & Water,NORMAL,t4c0-ground-floor-washroom
+Toilet in the ground floor washroom does not flush,Plumbing & Water,NORMAL,t4c0-ground-floor-washroom
+Flush not working in the first floor washroom,Plumbing & Water,NORMAL,t4c0-first-floor-washroom
+Toilet in the first floor washroom does not flush,Plumbing & Water,NORMAL,t4c0-first-floor-washroom
+Flush not working in the girls' washroom,Plumbing & Water,NORMAL,t4c0-girls--washroom
+Toilet in the girls' washroom does not flush,Plumbing & Water,NORMAL,t4c0-girls--washroom
+Flush not working in the boys' washroom,Plumbing & Water,NORMAL,t4c0-boys--washroom
+Toilet in the boys' washroom does not flush,Plumbing & Water,NORMAL,t4c0-boys--washroom
+No water in the ground floor washroom,Plumbing & Water,NORMAL,t4c1-ground-floor-washroom
+Taps are dry in the ground floor washroom,Plumbing & Water,NORMAL,t4c1-ground-floor-washroom
+No water in the first floor washroom,Plumbing & Water,NORMAL,t4c1-first-floor-washroom
+Taps are dry in the first floor washroom,Plumbing & Water,NORMAL,t4c1-first-floor-washroom
+No water in the girls' washroom,Plumbing & Water,NORMAL,t4c1-girls--washroom
+Taps are dry in the girls' washroom,Plumbing & Water,NORMAL,t4c1-girls--washroom
+No water in the boys' washroom,Plumbing & Water,NORMAL,t4c1-boys--washroom
+Taps are dry in the boys' washroom,Plumbing & Water,NORMAL,t4c1-boys--washroom
+Water leaking from the ceiling of Class 3-A,Plumbing & Water,URGENT,t5c0-3-a
+Rain water dripping inside 3-A,Plumbing & Water,URGENT,t5c0-3-a
+Water leaking from the ceiling of Class 4-A,Plumbing & Water,URGENT,t5c0-4-a
+Rain water dripping inside 4-A,Plumbing & Water,URGENT,t5c0-4-a
+Water leaking from the ceiling of Class 6-A,Plumbing & Water,URGENT,t5c0-6-a
+Rain water dripping inside 6-A,Plumbing & Water,URGENT,t5c0-6-a
+Water leaking from the ceiling of Class 7-B,Plumbing & Water,URGENT,t5c0-7-b
+Rain water dripping inside 7-B,Plumbing & Water,URGENT,t5c0-7-b
+Water leaking from the ceiling of Class 9-A,Plumbing & Water,URGENT,t5c0-9-a
+Rain water dripping inside 9-A,Plumbing & Water,URGENT,t5c0-9-a
+Water leaking from the ceiling of Class 10-A,Plumbing & Water,URGENT,t5c0-10-a
+Rain water dripping inside 10-A,Plumbing & Water,URGENT,t5c0-10-a
+Window glass in 3-A is cracked and may fall,Furniture & Building,URGENT,t6c0-3-a
+Broken window pane in Class 3-A,Furniture & Building,URGENT,t6c0-3-a
+Window glass in 4-A is cracked and may fall,Furniture & Building,URGENT,t6c0-4-a
+Broken window pane in Class 4-A,Furniture & Building,URGENT,t6c0-4-a
+Window glass in 6-A is cracked and may fall,Furniture & Building,URGENT,t6c0-6-a
+Broken window pane in Class 6-A,Furniture & Building,URGENT,t6c0-6-a
+Window glass in 7-B is cracked and may fall,Furniture & Building,URGENT,t6c0-7-b
+Broken window pane in Class 7-B,Furniture & Building,URGENT,t6c0-7-b
+Window glass in 9-A is cracked and may fall,Furniture & Building,URGENT,t6c0-9-a
+Broken window pane in Class 9-A,Furniture & Building,URGENT,t6c0-9-a
+Window glass in 10-A is cracked and may fall,Furniture & Building,URGENT,t6c0-10-a
+Broken window pane in Class 10-A,Furniture & Building,URGENT,t6c0-10-a
+Broken bench in Class 3-A has a sharp nail sticking out,Furniture & Building,URGENT,t6c1-3-a
+A nail is coming out of a bench in 3-A,Furniture & Building,URGENT,t6c1-3-a
+Broken bench in Class 4-A has a sharp nail sticking out,Furniture & Building,URGENT,t6c1-4-a
+A nail is coming out of a bench in 4-A,Furniture & Building,URGENT,t6c1-4-a
+Broken bench in Class 6-A has a sharp nail sticking out,Furniture & Building,URGENT,t6c1-6-a
+A nail is coming out of a bench in 6-A,Furniture & Building,URGENT,t6c1-6-a
+Broken bench in Class 7-B has a sharp nail sticking out,Furniture & Building,URGENT,t6c1-7-b
+A nail is coming out of a bench in 7-B,Furniture & Building,URGENT,t6c1-7-b
+Broken bench in Class 9-A has a sharp nail sticking out,Furniture & Building,URGENT,t6c1-9-a
+A nail is coming out of a bench in 9-A,Furniture & Building,URGENT,t6c1-9-a
+Broken bench in Class 10-A has a sharp nail sticking out,Furniture & Building,URGENT,t6c1-10-a
+A nail is coming out of a bench in 10-A,Furniture & Building,URGENT,t6c1-10-a
+Door lock of Class 3-A is broken,Furniture & Building,NORMAL,t7c0-3-a
+Cannot lock the door of 3-A,Furniture & Building,NORMAL,t7c0-3-a
+Door lock of Class 4-A is broken,Furniture & Building,NORMAL,t7c0-4-a
+Cannot lock the door of 4-A,Furniture & Building,NORMAL,t7c0-4-a
+Door lock of Class 6-A is broken,Furniture & Building,NORMAL,t7c0-6-a
+Cannot lock the door of 6-A,Furniture & Building,NORMAL,t7c0-6-a
+Door lock of Class 7-B is broken,Furniture & Building,NORMAL,t7c0-7-b
+Cannot lock the door of 7-B,Furniture & Building,NORMAL,t7c0-7-b
+Door lock of Class 9-A is broken,Furniture & Building,NORMAL,t7c0-9-a
+Cannot lock the door of 9-A,Furniture & Building,NORMAL,t7c0-9-a
+Door lock of Class 10-A is broken,Furniture & Building,NORMAL,t7c0-10-a
+Cannot lock the door of 10-A,Furniture & Building,NORMAL,t7c0-10-a
+Whiteboard in 3-A is loose on the wall,Furniture & Building,NORMAL,t7c1-3-a
+The board in Class 3-A is about to fall off,Furniture & Building,NORMAL,t7c1-3-a
+Whiteboard in 4-A is loose on the wall,Furniture & Building,NORMAL,t7c1-4-a
+The board in Class 4-A is about to fall off,Furniture & Building,NORMAL,t7c1-4-a
+Whiteboard in 6-A is loose on the wall,Furniture & Building,NORMAL,t7c1-6-a
+The board in Class 6-A is about to fall off,Furniture & Building,NORMAL,t7c1-6-a
+Whiteboard in 7-B is loose on the wall,Furniture & Building,NORMAL,t7c1-7-b
+The board in Class 7-B is about to fall off,Furniture & Building,NORMAL,t7c1-7-b
+Whiteboard in 9-A is loose on the wall,Furniture & Building,NORMAL,t7c1-9-a
+The board in Class 9-A is about to fall off,Furniture & Building,NORMAL,t7c1-9-a
+Whiteboard in 10-A is loose on the wall,Furniture & Building,NORMAL,t7c1-10-a
+The board in Class 10-A is about to fall off,Furniture & Building,NORMAL,t7c1-10-a
+Paint is peeling off the walls in the Computer Lab,Furniture & Building,LOW,t8c0-computer-lab
+Walls of the Computer Lab need painting,Furniture & Building,LOW,t8c0-computer-lab
+Paint is peeling off the walls in the Science Lab,Furniture & Building,LOW,t8c0-science-lab
+Walls of the Science Lab need painting,Furniture & Building,LOW,t8c0-science-lab
+Paint is peeling off the walls in the Library,Furniture & Building,LOW,t8c0-library
+Walls of the Library need painting,Furniture & Building,LOW,t8c0-library
+Paint is peeling off the walls in the Canteen,Furniture & Building,LOW,t8c0-canteen
+Walls of the Canteen need painting,Furniture & Building,LOW,t8c0-canteen
+Paint is peeling off the walls in the Staff Room,Furniture & Building,LOW,t8c0-staff-room
+Walls of the Staff Room need painting,Furniture & Building,LOW,t8c0-staff-room
+Paint is peeling off the walls in the Auditorium,Furniture & Building,LOW,t8c0-auditorium
+Walls of the Auditorium need painting,Furniture & Building,LOW,t8c0-auditorium
+Curtains in the Computer Lab are torn,Furniture & Building,LOW,t8c1-computer-lab
+The Computer Lab curtains are ripped,Furniture & Building,LOW,t8c1-computer-lab
+Curtains in the Science Lab are torn,Furniture & Building,LOW,t8c1-science-lab
+The Science Lab curtains are ripped,Furniture & Building,LOW,t8c1-science-lab
+Curtains in the Library are torn,Furniture & Building,LOW,t8c1-library
+The Library curtains are ripped,Furniture & Building,LOW,t8c1-library
+Curtains in the Canteen are torn,Furniture & Building,LOW,t8c1-canteen
+The Canteen curtains are ripped,Furniture & Building,LOW,t8c1-canteen
+Curtains in the Staff Room are torn,Furniture & Building,LOW,t8c1-staff-room
+The Staff Room curtains are ripped,Furniture & Building,LOW,t8c1-staff-room
+Curtains in the Auditorium are torn,Furniture & Building,LOW,t8c1-auditorium
+The Auditorium curtains are ripped,Furniture & Building,LOW,t8c1-auditorium
+Class 3-A was not cleaned today,Cleanliness,NORMAL,t9c0-3-a
+Floor of 3-A is dirty and full of paper,Cleanliness,NORMAL,t9c0-3-a
+Nobody swept 3-A this morning,Cleanliness,NORMAL,t9c0-3-a
+Class 4-A was not cleaned today,Cleanliness,NORMAL,t9c0-4-a
+Floor of 4-A is dirty and full of paper,Cleanliness,NORMAL,t9c0-4-a
+Nobody swept 4-A this morning,Cleanliness,NORMAL,t9c0-4-a
+Class 6-A was not cleaned today,Cleanliness,NORMAL,t9c0-6-a
+Floor of 6-A is dirty and full of paper,Cleanliness,NORMAL,t9c0-6-a
+Nobody swept 6-A this morning,Cleanliness,NORMAL,t9c0-6-a
+Class 7-B was not cleaned today,Cleanliness,NORMAL,t9c0-7-b
+Floor of 7-B is dirty and full of paper,Cleanliness,NORMAL,t9c0-7-b
+Nobody swept 7-B this morning,Cleanliness,NORMAL,t9c0-7-b
+Class 9-A was not cleaned today,Cleanliness,NORMAL,t9c0-9-a
+Floor of 9-A is dirty and full of paper,Cleanliness,NORMAL,t9c0-9-a
+Nobody swept 9-A this morning,Cleanliness,NORMAL,t9c0-9-a
+Class 10-A was not cleaned today,Cleanliness,NORMAL,t9c0-10-a
+Floor of 10-A is dirty and full of paper,Cleanliness,NORMAL,t9c0-10-a
+Nobody swept 10-A this morning,Cleanliness,NORMAL,t9c0-10-a
+The ground floor washroom is very dirty,Cleanliness,NORMAL,t10c0-ground-floor-washroom
+Bad smell from the ground floor washroom,Cleanliness,NORMAL,t10c0-ground-floor-washroom
+The first floor washroom is very dirty,Cleanliness,NORMAL,t10c0-first-floor-washroom
+Bad smell from the first floor washroom,Cleanliness,NORMAL,t10c0-first-floor-washroom
+The girls' washroom is very dirty,Cleanliness,NORMAL,t10c0-girls--washroom
+Bad smell from the girls' washroom,Cleanliness,NORMAL,t10c0-girls--washroom
+The boys' washroom is very dirty,Cleanliness,NORMAL,t10c0-boys--washroom
+Bad smell from the boys' washroom,Cleanliness,NORMAL,t10c0-boys--washroom
+No soap or tissue in the ground floor washroom,Cleanliness,NORMAL,t10c1-ground-floor-washroom
+The ground floor washroom has no soap,Cleanliness,NORMAL,t10c1-ground-floor-washroom
+No soap or tissue in the first floor washroom,Cleanliness,NORMAL,t10c1-first-floor-washroom
+The first floor washroom has no soap,Cleanliness,NORMAL,t10c1-first-floor-washroom
+No soap or tissue in the girls' washroom,Cleanliness,NORMAL,t10c1-girls--washroom
+The girls' washroom has no soap,Cleanliness,NORMAL,t10c1-girls--washroom
+No soap or tissue in the boys' washroom,Cleanliness,NORMAL,t10c1-boys--washroom
+The boys' washroom has no soap,Cleanliness,NORMAL,t10c1-boys--washroom
+Dust everywhere in the Computer Lab,Cleanliness,LOW,t11c0-computer-lab
+The Computer Lab has not been dusted,Cleanliness,LOW,t11c0-computer-lab
+Dust everywhere in the Science Lab,Cleanliness,LOW,t11c0-science-lab
+The Science Lab has not been dusted,Cleanliness,LOW,t11c0-science-lab
+Dust everywhere in the Library,Cleanliness,LOW,t11c0-library
+The Library has not been dusted,Cleanliness,LOW,t11c0-library
+Dust everywhere in the Canteen,Cleanliness,LOW,t11c0-canteen
+The Canteen has not been dusted,Cleanliness,LOW,t11c0-canteen
+Dust everywhere in the Staff Room,Cleanliness,LOW,t11c0-staff-room
+The Staff Room has not been dusted,Cleanliness,LOW,t11c0-staff-room
+Dust everywhere in the Auditorium,Cleanliness,LOW,t11c0-auditorium
+The Auditorium has not been dusted,Cleanliness,LOW,t11c0-auditorium
+No internet connection in the Computer Lab today,IT & Wi-Fi,NORMAL,t12c0-computer-lab
+Cannot connect to Wi-Fi in the Computer Lab,IT & Wi-Fi,NORMAL,t12c0-computer-lab
+Wi-Fi is not working in the Library,IT & Wi-Fi,NORMAL,t12c0-library
+No internet connection in the Library today,IT & Wi-Fi,NORMAL,t12c0-library
+Cannot connect to Wi-Fi in the Library,IT & Wi-Fi,NORMAL,t12c0-library
+Wi-Fi is not working in the Staff Room,IT & Wi-Fi,NORMAL,t12c0-staff-room
+No internet connection in the Staff Room today,IT & Wi-Fi,NORMAL,t12c0-staff-room
+Cannot connect to Wi-Fi in the Staff Room,IT & Wi-Fi,NORMAL,t12c0-staff-room
+Wi-Fi is not working in the Science Lab,IT & Wi-Fi,NORMAL,t12c0-science-lab
+No internet connection in the Science Lab today,IT & Wi-Fi,NORMAL,t12c0-science-lab
+Cannot connect to Wi-Fi in the Science Lab,IT & Wi-Fi,NORMAL,t12c0-science-lab
+Computers in the Computer Lab do not start,IT & Wi-Fi,NORMAL,t13c0-computer-lab
+PCs in the Computer Lab will not boot,IT & Wi-Fi,NORMAL,t13c0-computer-lab
+Computers in the Staff Room do not start,IT & Wi-Fi,NORMAL,t13c0-staff-room
+PCs in the Staff Room will not boot,IT & Wi-Fi,NORMAL,t13c0-staff-room
+Computers in the Library do not start,IT & Wi-Fi,NORMAL,t13c0-library
+PCs in the Library will not boot,IT & Wi-Fi,NORMAL,t13c0-library
+Printer in the Computer Lab is not printing,IT & Wi-Fi,NORMAL,t13c1-computer-lab
+The Computer Lab printer is jammed,IT & Wi-Fi,NORMAL,t13c1-computer-lab
+Printer in the Staff Room is not printing,IT & Wi-Fi,NORMAL,t13c1-staff-room
+The Staff Room printer is jammed,IT & Wi-Fi,NORMAL,t13c1-staff-room
+Printer in the Library is not printing,IT & Wi-Fi,NORMAL,t13c1-library
+The Library printer is jammed,IT & Wi-Fi,NORMAL,t13c1-library
+Projector in Class 3-A shows no picture,Projector & Lab Equipment,NORMAL,t14c0-3-a
+Multimedia projector of 3-A is not turning on,Projector & Lab Equipment,NORMAL,t14c0-3-a
+Projector in Class 4-A shows no picture,Projector & Lab Equipment,NORMAL,t14c0-4-a
+Multimedia projector of 4-A is not turning on,Projector & Lab Equipment,NORMAL,t14c0-4-a
+Projector in Class 6-A shows no picture,Projector & Lab Equipment,NORMAL,t14c0-6-a
+Multimedia projector of 6-A is not turning on,Projector & Lab Equipment,NORMAL,t14c0-6-a
+Projector in Class 7-B shows no picture,Projector & Lab Equipment,NORMAL,t14c0-7-b
+Multimedia projector of 7-B is not turning on,Projector & Lab Equipment,NORMAL,t14c0-7-b
+Multimedia projector of 9-A is not turning on,Projector & Lab Equipment,NORMAL,t14c0-9-a
+Projector in Class 10-A shows no picture,Projector & Lab Equipment,NORMAL,t14c0-10-a
+Multimedia projector of 10-A is not turning on,Projector & Lab Equipment,NORMAL,t14c0-10-a
+Speaker in Class 3-A is not working,Projector & Lab Equipment,NORMAL,t14c1-3-a
+No sound from the 3-A speakers,Projector & Lab Equipment,NORMAL,t14c1-3-a
+Speaker in Class 4-A is not working,Projector & Lab Equipment,NORMAL,t14c1-4-a
+No sound from the 4-A speakers,Projector & Lab Equipment,NORMAL,t14c1-4-a
+Speaker in Class 6-A is not working,Projector & Lab Equipment,NORMAL,t14c1-6-a
+No sound from the 6-A speakers,Projector & Lab Equipment,NORMAL,t14c1-6-a
+Speaker in Class 7-B is not working,Projector & Lab Equipment,NORMAL,t14c1-7-b
+No sound from the 7-B speakers,Projector & Lab Equipment,NORMAL,t14c1-7-b
+Speaker in Class 9-A is not working,Projector & Lab Equipment,NORMAL,t14c1-9-a
+No sound from the 9-A speakers,Projector & Lab Equipment,NORMAL,t14c1-9-a
+Speaker in Class 10-A is not working,Projector & Lab Equipment,NORMAL,t14c1-10-a
+No sound from the 10-A speakers,Projector & Lab Equipment,NORMAL,t14c1-10-a
+Microscopes in the Science Lab are broken,Projector & Lab Equipment,NORMAL,t15c0-science-lab
+Lab equipment in the Science Lab is damaged,Projector & Lab Equipment,NORMAL,t15c0-science-lab
+Microscopes in the Computer Lab are broken,Projector & Lab Equipment,NORMAL,t15c0-computer-lab
+Lab equipment in the Computer Lab is damaged,Projector & Lab Equipment,NORMAL,t15c0-computer-lab
+School bus on the Mirpur 11 route came very late,Transport,NORMAL,t16c0-mirpur-11
+Mirpur 11 bus was late again today,Transport,NORMAL,t16c0-mirpur-11
+School bus on the Pallabi route came very late,Transport,NORMAL,t16c0-pallabi
+Pallabi bus was late again today,Transport,NORMAL,t16c0-pallabi
+School bus on the Kazipara route came very late,Transport,NORMAL,t16c0-kazipara
+Kazipara bus was late again today,Transport,NORMAL,t16c0-kazipara
+School bus on the Mirpur 2 route came very late,Transport,NORMAL,t16c0-mirpur-2
+Mirpur 2 bus was late again today,Transport,NORMAL,t16c0-mirpur-2
+School bus on the Rupnagar route came very late,Transport,NORMAL,t16c0-rupnagar
+Rupnagar bus was late again today,Transport,NORMAL,t16c0-rupnagar
+The Mirpur 11 bus left before I reached the stop,Transport,NORMAL,t16c1-mirpur-11
+Mirpur 11 route bus did not wait at my stop,Transport,NORMAL,t16c1-mirpur-11
+The Pallabi bus left before I reached the stop,Transport,NORMAL,t16c1-pallabi
+Pallabi route bus did not wait at my stop,Transport,NORMAL,t16c1-pallabi
+The Kazipara bus left before I reached the stop,Transport,NORMAL,t16c1-kazipara
+Kazipara route bus did not wait at my stop,Transport,NORMAL,t16c1-kazipara
+The Mirpur 2 bus left before I reached the stop,Transport,NORMAL,t16c1-mirpur-2
+Mirpur 2 route bus did not wait at my stop,Transport,NORMAL,t16c1-mirpur-2
+The Rupnagar bus left before I reached the stop,Transport,NORMAL,t16c1-rupnagar
+Rupnagar route bus did not wait at my stop,Transport,NORMAL,t16c1-rupnagar
+The Mirpur 11 bus driver was driving dangerously fast,Transport,URGENT,t17c0-mirpur-11
+Mirpur 11 bus is driven too fast and unsafe,Transport,URGENT,t17c0-mirpur-11
+The Pallabi bus driver was driving dangerously fast,Transport,URGENT,t17c0-pallabi
+Pallabi bus is driven too fast and unsafe,Transport,URGENT,t17c0-pallabi
+The Kazipara bus driver was driving dangerously fast,Transport,URGENT,t17c0-kazipara
+Kazipara bus is driven too fast and unsafe,Transport,URGENT,t17c0-kazipara
+The Mirpur 2 bus driver was driving dangerously fast,Transport,URGENT,t17c0-mirpur-2
+Mirpur 2 bus is driven too fast and unsafe,Transport,URGENT,t17c0-mirpur-2
+There is a mistake on my fee receipt,Fees & Administration,NORMAL,t18c0-fee-receipt
+My fee receipt has wrong information,Fees & Administration,NORMAL,t18c0-fee-receipt
+There is a mistake on my admit card,Fees & Administration,NORMAL,t18c0-admit-card
+My admit card has wrong information,Fees & Administration,NORMAL,t18c0-admit-card
+There is a mistake on my report card,Fees & Administration,NORMAL,t18c0-report-card
+My report card has wrong information,Fees & Administration,NORMAL,t18c0-report-card
+There is a mistake on my ID card,Fees & Administration,NORMAL,t18c0-id-card
+My ID card has wrong information,Fees & Administration,NORMAL,t18c0-id-card
+I have not received my fee receipt yet,Fees & Administration,NORMAL,t18c1-fee-receipt
+Still waiting for my fee receipt,Fees & Administration,NORMAL,t18c1-fee-receipt
+I have not received my admit card yet,Fees & Administration,NORMAL,t18c1-admit-card
+Still waiting for my admit card,Fees & Administration,NORMAL,t18c1-admit-card
+I have not received my report card yet,Fees & Administration,NORMAL,t18c1-report-card
+Still waiting for my report card,Fees & Administration,NORMAL,t18c1-report-card
+Still waiting for my ID card,Fees & Administration,NORMAL,t18c1-id-card
+Food in the Canteen was stale today,Other,NORMAL,t19c0-canteen
+The Canteen served old food,Other,NORMAL,t19c0-canteen
+Prices in the Canteen increased without notice,Other,NORMAL,t19c1-canteen
+Canteen raised prices suddenly,Other,NORMAL,t19c1-canteen
+Stray dog in the playground,Other,URGENT,t20c0-playground
+A dog is roaming in the playground,Other,URGENT,t20c0-playground
+Stray dog in the main gate,Other,URGENT,t20c0-main-gate
+A dog is roaming in the main gate,Other,URGENT,t20c0-main-gate
+Stray dog in the corridor,Other,URGENT,t20c0-corridor
+A dog is roaming in the corridor,Other,URGENT,t20c0-corridor

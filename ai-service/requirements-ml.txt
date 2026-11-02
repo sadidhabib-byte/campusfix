@@ -1,0 +1,8 @@
+# Model dependencies, kept separate so CI can test the API without downloading torch.
+# CPU-only torch keeps the install small and fits Render's 512 MB free tier.
+--extra-index-url https://download.pytorch.org/whl/cpu
+-r requirements.txt
+torch==2.6.0
+sentence-transformers==4.1.0
+scikit-learn==1.6.1
+pandas==2.2.3

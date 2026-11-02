@@ -1,0 +1,56 @@
+text,category,priority,duplicate_group
+Ceiling fan in Class 7-B is sparking and smells of burning,Electrical,URGENT,fan-7b
+The fan in 7B makes sparks when switched on,Electrical,URGENT,fan-7b
+Burning smell from the fan in class seven B,Electrical,URGENT,fan-7b
+Light in Class 6-A keeps flickering,Electrical,NORMAL,light-6a
+Tube light in 6A is blinking all day,Electrical,NORMAL,light-6a
+Switch board in the Science Lab is broken and wires are exposed,Electrical,URGENT,
+No electricity in the Library since morning,Electrical,URGENT,
+Socket near the teacher's desk in 9-A does not work,Electrical,NORMAL,
+AC in the Computer Lab is not cooling,Electrical,NORMAL,ac-lab
+Computer Lab air conditioner is broken,Electrical,NORMAL,ac-lab
+Water is leaking from the ceiling of Class 10-A,Plumbing & Water,URGENT,leak-10a
+Rain water dripping from roof in 10A,Plumbing & Water,URGENT,leak-10a
+Ground floor washroom tap is broken and water keeps running,Plumbing & Water,URGENT,tap-gf
+Tap in the ground floor toilet will not close,Plumbing & Water,URGENT,tap-gf
+Drinking water filter near the canteen is empty,Plumbing & Water,NORMAL,
+Toilet flush is not working in the girls' washroom,Plumbing & Water,NORMAL,
+Water cooler on the second floor is not cold,Plumbing & Water,LOW,
+Bench in Class 4-A is broken and a nail is sticking out,Furniture & Building,URGENT,
+Window glass in 3-A is cracked,Furniture & Building,URGENT,glass-3a
+Broken window pane in class 3A,Furniture & Building,URGENT,glass-3a
+Door handle of Class 9-A is loose,Furniture & Building,NORMAL,
+Whiteboard in 6-A is coming off the wall,Furniture & Building,NORMAL,
+Chairs in the Library are wobbly,Furniture & Building,LOW,
+Notice board in the corridor needs repair,Furniture & Building,LOW,
+Wall paint is peeling in the staircase,Furniture & Building,LOW,
+Classroom 7-B was not cleaned this morning,Cleanliness,NORMAL,clean-7b
+7B floor is dirty and nobody swept it,Cleanliness,NORMAL,clean-7b
+Dustbins near the canteen are overflowing,Cleanliness,NORMAL,
+Washroom on the first floor is very dirty,Cleanliness,NORMAL,
+Spider webs on the Library ceiling,Cleanliness,LOW,
+Playground has broken glass pieces,Cleanliness,URGENT,
+Wi-Fi is not working in the Computer Lab,IT & Wi-Fi,NORMAL,wifi-lab
+No internet in the computer lab today,IT & Wi-Fi,NORMAL,wifi-lab
+Staff room Wi-Fi is very slow,IT & Wi-Fi,LOW,
+Three computers in the lab do not turn on,IT & Wi-Fi,NORMAL,
+I cannot log in to the school portal,IT & Wi-Fi,NORMAL,
+Printer in the office is jammed,IT & Wi-Fi,NORMAL,
+Projector in Class 9-A shows no picture,Projector & Lab Equipment,NORMAL,proj-9a
+The 9A projector is not displaying anything,Projector & Lab Equipment,NORMAL,proj-9a
+Microscope in the Science Lab is broken,Projector & Lab Equipment,NORMAL,
+Speaker in the auditorium makes a loud noise,Projector & Lab Equipment,LOW,
+Smart board pen in 10-A is missing,Projector & Lab Equipment,LOW,
+School bus on the Mirpur 11 route came 40 minutes late,Transport,NORMAL,bus-late
+Bus for Mirpur 11 was very late today,Transport,NORMAL,bus-late
+The bus driver was driving too fast,Transport,URGENT,
+Bus seat belts are broken,Transport,URGENT,
+Bus did not stop at my pickup point,Transport,NORMAL,
+My fee receipt shows the wrong amount,Fees & Administration,NORMAL,
+I have not received my ID card yet,Fees & Administration,LOW,
+Exam admit card has a spelling mistake in my name,Fees & Administration,NORMAL,
+Library card is not working,Fees & Administration,LOW,
+Canteen food was stale today,Other,NORMAL,
+Stray dog inside the playground,Other,URGENT,
+Lost and found box is missing from the office,Other,LOW,
+Too much noise from construction next to the school during class,Other,LOW,

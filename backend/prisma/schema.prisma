@@ -1,0 +1,255 @@
+// CampusFix data model — Sprint 1
+// Models the Al Sharif International School hierarchy:
+//   Reporter -> L1 Class Teacher -> L2 Section Coordinator -> L3 Department, with the Principal for oversight.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  TEACHER // reports issues and acts as L1 for their own classroom
+  COORDINATOR // L2 for a section
+  DEPT_STAFF // L3, works inside one department
+  PRINCIPAL // oversight, receives escalations from L3
+  ADMIN
+}
+
+enum Priority {
+  URGENT
+  NORMAL
+  LOW
+}
+
+enum Level {
+  L1_CLASS_TEACHER
+  L2_COORDINATOR
+  L3_DEPARTMENT
+  PRINCIPAL
+}
+
+enum IssueStatus {
+  SUBMITTED // waiting at L1
+  FORWARDED // waiting at L2
+  ASSIGNED // waiting at L3
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+}
+
+enum EventType {
+  CREATED
+  FORWARDED
+  ASSIGNED
+  STATUS_CHANGED
+  PRIORITY_CHANGED
+  ESCALATED
+  REMINDER_SENT
+  COMMENT
+  RESOLVED
+  REJECTED
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  loginId      String   @unique // student ID or staff ID; young students have no email
+  email        String?  @unique
+  name         String
+  passwordHash String
+  role         Role
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  classroomId  Int? // a student's own class
+  classroom    Classroom?  @relation("ClassStudents", fields: [classroomId], references: [id])
+  departmentId Int? // DEPT_STAFF only
+  department   Department? @relation("DepartmentStaff", fields: [departmentId], references: [id])
+
+  teaches         Classroom[]      @relation("ClassTeacher")
+  coordinates     Section[]        @relation("SectionCoordinator")
+  heads           Department[]     @relation("DepartmentHead")
+  reported        Issue[]          @relation("Reporter")
+  assigned        Issue[]          @relation("Assignee")
+  events          IssueEvent[]
+  upvotes         Upvote[]
+  notifications   Notification[]
+  moderationCalls ModerationFlag[] @relation("ModerationReviewer")
+}
+
+model Section {
+  id            Int         @id @default(autoincrement())
+  name          String      @unique // e.g. Junior, Middle, Senior
+  coordinatorId Int?
+  coordinator   User?       @relation("SectionCoordinator", fields: [coordinatorId], references: [id])
+  classrooms    Classroom[]
+}
+
+model Classroom {
+  id             Int        @id @default(autoincrement())
+  name           String     @unique // e.g. 7-B
+  sectionId      Int
+  section        Section    @relation(fields: [sectionId], references: [id])
+  classTeacherId Int?
+  classTeacher   User?      @relation("ClassTeacher", fields: [classTeacherId], references: [id])
+  students       User[]     @relation("ClassStudents")
+  locations      Location[]
+  issues         Issue[]
+}
+
+model Department {
+  id         Int        @id @default(autoincrement())
+  name       String     @unique // Maintenance, IT, Admin & Accounts
+  headId     Int?
+  head       User?      @relation("DepartmentHead", fields: [headId], references: [id])
+  staff      User[]     @relation("DepartmentStaff")
+  categories Category[]
+  issues     Issue[]
+}
+
+model Category {
+  id           Int        @id @default(autoincrement())
+  name         String     @unique
+  departmentId Int // default routing target at L3
+  department   Department @relation(fields: [departmentId], references: [id])
+  issues       Issue[]    @relation("IssueCategory")
+  aiIssues     Issue[]    @relation("IssueAiCategory")
+}
+
+model Location {
+  id          Int        @id @default(autoincrement())
+  building    String
+  room        String
+  classroomId Int?
+  classroom   Classroom? @relation(fields: [classroomId], references: [id])
+  issues      Issue[]
+
+  @@unique([building, room])
+}
+
+// Deadline per level, by priority (FR-09). Seeded with 2 h / 24 h / 72 h.
+model SlaPolicy {
+  priority      Priority @id
+  hoursPerLevel Float
+  reminderPct   Int      @default(75)
+}
+
+model Issue {
+  id          Int         @id @default(autoincrement())
+  code        String      @unique // CF-0001
+  title       String
+  description String
+  priority    Priority    @default(NORMAL)
+  status      IssueStatus @default(SUBMITTED)
+  isHidden    Boolean     @default(false) // soft delete by admin moderation (NFR-03)
+
+  reporterId  Int
+  reporter    User       @relation("Reporter", fields: [reporterId], references: [id])
+  classroomId Int? // decides which Class Teacher is L1
+  classroom   Classroom? @relation(fields: [classroomId], references: [id])
+  locationId  Int?
+  location    Location?  @relation(fields: [locationId], references: [id])
+
+  categoryId   Int?
+  category     Category? @relation("IssueCategory", fields: [categoryId], references: [id])
+  aiCategoryId Int?
+  aiCategory   Category? @relation("IssueAiCategory", fields: [aiCategoryId], references: [id])
+  aiConfidence Float?
+  aiPriority   Priority?
+  // all-MiniLM-L6-v2 embedding (384 floats). Stored as an array because pgvector is not bundled with
+  // PostgreSQL on Windows; similarity is computed in the AI service.
+  embedding    Float[]
+
+  // Routing state
+  currentLevel      Level       @default(L1_CLASS_TEACHER)
+  currentAssigneeId Int?
+  currentAssignee   User?       @relation("Assignee", fields: [currentAssigneeId], references: [id])
+  departmentId      Int?
+  department        Department? @relation(fields: [departmentId], references: [id])
+  levelEnteredAt    DateTime    @default(now())
+  dueAt             DateTime // levelEnteredAt + SlaPolicy.hoursPerLevel
+  reminderSentAt    DateTime?
+  escalationCount   Int         @default(0)
+
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  resolvedAt DateTime?
+
+  images        IssueImage[]
+  events        IssueEvent[]
+  upvotes       Upvote[]
+  flags         ModerationFlag[]
+  notifications Notification[]
+
+  @@index([status, currentLevel])
+  @@index([dueAt])
+  @@index([departmentId])
+  @@index([createdAt])
+}
+
+model IssueImage {
+  id        Int      @id @default(autoincrement())
+  issueId   Int
+  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  url       String
+  isProof   Boolean  @default(false) // photo uploaded by L3 when resolving
+  createdAt DateTime @default(now())
+}
+
+// Timeline of every hand-off, status change and escalation (FR-10). actorId is null for system actions.
+model IssueEvent {
+  id         Int          @id @default(autoincrement())
+  issueId    Int
+  issue      Issue        @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  type       EventType
+  actorId    Int?
+  actor      User?        @relation(fields: [actorId], references: [id])
+  fromLevel  Level?
+  toLevel    Level?
+  fromStatus IssueStatus?
+  toStatus   IssueStatus?
+  note       String?
+  createdAt  DateTime     @default(now())
+
+  @@index([issueId, createdAt])
+}
+
+model Upvote {
+  userId    Int
+  issueId   Int
+  user      User     @relation(fields: [userId], references: [id])
+  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, issueId])
+}
+
+model Notification {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id])
+  issueId   Int?
+  issue     Issue?    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  message   String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+}
+
+model ModerationFlag {
+  id         Int       @id @default(autoincrement())
+  issueId    Int
+  issue      Issue     @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  reason     String
+  score      Float?
+  decision   String? // APPROVED | HIDDEN | REMOVED — always made by an admin
+  reviewerId Int?
+  reviewer   User?     @relation("ModerationReviewer", fields: [reviewerId], references: [id])
+  createdAt  DateTime  @default(now())
+  reviewedAt DateTime?
+}
