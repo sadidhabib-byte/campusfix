@@ -5,7 +5,24 @@ A student or teacher reports an issue. It goes through the **Class Teacher (L1)*
 Coordinator (L2)** to the **department that solves it (L3)**. If any level misses its deadline (Urgent 2 h,
 Normal 24 h, Low 72 h), the issue moves up automatically, and finally to the **Principal**.
 
-CSE327 Software Engineering · Syed Ashfaq Shafin (frontend) · Sadid Mehal Habib (backend/DB) · Tawsif Ahmed (AI/integration)
+CSE327 Software Engineering · Syed Ashfaq Shafin (frontend) · Sadid Mehal Habib (backend/DB) · Tawsif Ahmed (AI/integration) · Kanon Hossain (QA)
+
+## Draft website (clickable demo)
+
+The frontend currently runs as a clickable draft: every page works on sample data kept in the browser, so it
+needs no database or API. The yellow bar on every page has **+1 h / +24 h** to fast-forward the deadline clock
+and show escalation, plus **Reset demo**.
+
+```bash
+cd frontend
+npm install
+npm run dev                     # http://localhost:5173, every demo password is campusfix123
+npm run e2e:demo                # in a second terminal: clicks through the Class 7-B story in Edge
+```
+
+Demo script: log in as `s-7-b-1` and report "Ceiling fan in Class 7-B is sparking" → `teacher-7-b` forwards it →
+`coord-middle` assigns Maintenance → `staff-maint` presses +1 h twice → `principal` reassigns it →
+`staff-maint` starts work and resolves it → `s-7-b-1` sees the full timeline.
 
 | Folder | What | Stack | Port |
 | --- | --- | --- | --- |

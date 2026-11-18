@@ -1,6 +1,6 @@
 # CampusFix Product Backlog
 
-Product Owner: Sadid Mehal Habib · Scrum Master: Syed Ashfaq Shafin · Dev Team: all three members.
+Product Owner: Sadid Mehal Habib · Scrum Master: Syed Ashfaq Shafin · Dev Team: the whole team.
 
 34 stories · 129 story points · 6 one-week sprints. Story points use the Fibonacci scale (reference story: CF-16 Upvotes = 3).
 
@@ -418,7 +418,7 @@ As our faculty, we want to see the Class 7-B instance run live, so that the work
 
 As the team, we want tests for every requirement and a load test, so that we know the system works.
 
-**MoSCoW:** Must · **Points:** 5 · **Owner:** Sadid Mehal Habib · **Epic:** E7 Release & pilot · **Requirements:** NFR-01
+**MoSCoW:** Must · **Points:** 5 · **Owner:** Kanon Hossain · **Epic:** E7 Release & pilot · **Requirements:** NFR-01
 
 **Acceptance criteria**
 
