@@ -147,6 +147,58 @@ STORIES = [
     ("CF-34", "E7", "Mobile polish",
      "As a student, I want the app to work well on a phone, so that I can report from anywhere.",
      ["All pages usable at 360 px", "Accessible labels and contrast"], "Should", 2, 6, SYED, "NFR-04"),
+
+    # Should / Could stories added after faculty feedback
+    ("CF-39", "E4", "Rate the fix",
+     "As a reporter, I want to rate how well my issue was fixed, so that the school can measure service quality.",
+     ["1–5 stars once the issue is Resolved", "Optional comment", "Average rating shown in analytics"],
+     "Should", 2, 4, SYED, "Pilot metric"),
+    ("CF-41", "E2", "Anonymous report",
+     "As a student, I want to report a sensitive issue without my name shown to staff, so that I feel safe reporting it.",
+     ["Checkbox on the report form", "Name hidden from L1–L3, visible to the admin only"], "Could", 2, 3, SADID, "FR-01"),
+    ("CF-42", "E4", "Email alerts",
+     "As a teacher, I want an email when an issue reaches my queue, so that I notice it even when I am not logged in.",
+     ["Email on a new queue item and on escalation", "Each user can turn it off"], "Could", 2, 5, TAWSIF, "FR-07"),
+    ("CF-40", "E2", "Room QR codes",
+     "As a student, I want to scan a QR code on the classroom door, so that the room is filled in for me.",
+     ["One printable QR code per room", "Scanning opens the report form with the room selected"], "Could", 3, 6, SYED, "FR-02"),
+    ("CF-43", "E6", "Export reports",
+     "As the principal, I want to export monthly issue reports, so that I can share them with the school management.",
+     ["CSV and PDF", "Filter by month and department"], "Could", 2, 6, TAWSIF, "FR-10"),
+]
+
+# About 10% of every sprint from Sprint 2 is kept for system and hierarchy fixes: bugs found by QA, and changes
+# to the school's hierarchy (a new class teacher, a department split) found while piloting. Sprint 1 had none.
+FIX_POINTS = {2: 3, 3: 3, 4: 3, 5: 3, 6: 3}
+FIX_STORY = ("As the school, we want bugs and hierarchy changes found during the pilot fixed every sprint, "
+             "so that CampusFix keeps matching how the school really works.")
+FIX_AC = ["QA (Kanon) triages the bug list on day 1", "Hierarchy changes from the school applied in the admin data",
+          "All earlier tests still pass"]
+
+# Who uses CampusFix: role, accounts in the pilot setup, who they are, what they use it for
+USER_TYPES = [
+    ("Student", 12, "Reports problems in class or on campus", "Report with photo · track status · upvote · notifications"),
+    ("Class Teacher", 6, "L1: one per classroom, also reports", "Verify, forward or reject their class's issues"),
+    ("Section Coordinator", 3, "L2: one per section (Junior, Middle, Senior)", "Assign verified issues to a department"),
+    ("Department staff", 6, "L3: Maintenance, IT, Admin & Accounts (head + staff)", "Start work, resolve with proof photo"),
+    ("Principal", 1, "Oversight of the whole school", "Receives escalations, reassigns, sees overdue issues"),
+    ("Admin", 1, "Runs the system for the school", "Users, structure, deadlines, moderation, analytics"),
+]
+
+# One clear story per user type, with acceptance criteria
+ROLE_STORIES = [
+    ("Student", "As a student, I want to report a broken fan with a photo, so that it gets fixed without me chasing anyone.",
+     ["Title and description required", "Gets a code like CF-0008", "Sees every status change"]),
+    ("Class Teacher", "As a class teacher, I want to verify my class's reports, so that only genuine issues reach the coordinator.",
+     ["Sees only my classroom", "Forward or reject with a reason", "Escalates if I don't act in time"]),
+    ("Section Coordinator", "As a section coordinator, I want to send each verified issue to the right department, so that work starts quickly.",
+     ["AI-suggested department pre-selected", "Assignment written to the timeline"]),
+    ("Department staff", "As maintenance staff, I want my jobs sorted by deadline, so that I fix the most urgent first.",
+     ["Time left shown on each job", "Resolve with a note and proof photo"]),
+    ("Principal", "As the principal, I want to see every missed deadline, so that no issue is ignored.",
+     ["Escalations arrive automatically", "Can reassign a department"]),
+    ("Admin", "As the admin, I want to set up users, departments and deadlines, so that the system matches our school.",
+     ["Edit deadline hours per priority", "Decide on AI-flagged reports"]),
 ]
 
 WONT = [("CF-35", "Parent accounts"), ("CF-36", "SMS notifications"), ("CF-37", "Multi-school tenancy"), ("CF-38", "Bangla interface")]
@@ -210,13 +262,20 @@ PAGES = [
 ]
 
 
-def sprint_points(n):
+def mvp_points(n):
     return sum(s[6] for s in STORIES if s[7] == n)
+
+
+def sprint_points(n):
+    """Everything committed in sprint n: MVP stories plus the fix allowance."""
+    return mvp_points(n) + FIX_POINTS.get(n, 0)
 
 
 def owner_points(n, owner):
     return sum(s[6] for s in STORIES if s[7] == n and s[8] == owner)
 
 
-TOTAL = sum(s[6] for s in STORIES)
+MVP_TOTAL = sum(s[6] for s in STORIES)
+FIX_TOTAL = sum(FIX_POINTS.values())
+TOTAL = MVP_TOTAL + FIX_TOTAL
 S1_DONE = sum(s[6] for s in STORIES if s[7] == 1 and S1_STATUS[s[0]][0] == "Done")

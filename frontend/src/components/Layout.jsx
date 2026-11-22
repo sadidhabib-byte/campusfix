@@ -33,7 +33,7 @@ function Bell({ user }) {
         )}
       </button>
       {open && (
-        <div className="absolute right-0 z-20 mt-2 w-80 max-w-[90vw] rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+        <div className="fixed inset-x-3 top-16 z-20 rounded-xl border border-slate-200 bg-white p-2 shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80">
           {mine.length === 0 && <p className="p-3 text-sm text-slate-500">No notifications yet.</p>}
           {mine.slice(0, 8).map((n) => (
             <Link key={n.id} to={`/issues/${n.code}`} onClick={toggle} className={`block rounded-lg p-2 text-sm hover:bg-slate-50 ${n.read ? 'text-slate-500' : 'font-medium'}`}>

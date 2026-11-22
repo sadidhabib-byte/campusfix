@@ -4,13 +4,15 @@ Run from the repo root:  python tools/deck/gen_docs.py
 """
 from pathlib import Path
 
-from data import EPICS, FULL, PAGES, S1_STATUS, SPRINTS, STORIES, TOTAL, WONT, SADID, SYED, sprint_points
+from data import (EPICS, FIX_AC, FIX_POINTS, FIX_STORY, FIX_TOTAL, FULL, MVP_TOTAL, PAGES, S1_STATUS, SPRINTS, STORIES, TOTAL,
+                  WONT, SADID, SYED, sprint_points)
 
 DOCS = Path(__file__).resolve().parents[2] / "docs"
 
 out = ["# CampusFix Product Backlog\n",
        f"Product Owner: {FULL[SADID]} · Scrum Master: {FULL[SYED]} · Dev Team: the whole team.\n",
-       f"{len(STORIES)} stories · {TOTAL} story points · 6 one-week sprints. "
+       f"{len(STORIES)} stories · {TOTAL} story points: {MVP_TOTAL} MVP ({100 * MVP_TOTAL / TOTAL:.0f}%) + {FIX_TOTAL} for "
+       f"system & hierarchy fixes ({100 * FIX_TOTAL / TOTAL:.0f}%) · 6 one-week sprints. "
        "Story points use the Fibonacci scale (reference story: CF-16 Upvotes = 3).\n",
        "| Sprint | Dates | Theme | Points |\n| --- | --- | --- | --- |"]
 out += [f"| {n} | {d} | {t} | {sprint_points(n)} |" for n, d, t, g in SPRINTS]
@@ -24,6 +26,11 @@ for n, d, t, g in SPRINTS:
                    f"**Epic:** {ep} {EPICS[ep]} · **Requirements:** {req}{status}\n\n**Acceptance criteria**\n")
         out += [f"- [{'x' if done else ' '}] {a}" for a in ac]
         out.append("")
+out.append("## System & hierarchy fixes (about 10% of each sprint from Sprint 2)\n")
+out.append(FIX_STORY + "\n")
+out.append(" · ".join(f"Sprint {n}: {p} points" for n, p in FIX_POINTS.items()) + "\n")
+out += [f"- [ ] {a}" for a in FIX_AC]
+out.append("")
 out.append("## Won't have (this release)\n")
 out += [f"- {i} {t}" for i, t in WONT]
 (DOCS / "Product_Backlog.md").write_text("\n".join(out) + "\n", encoding="utf-8")

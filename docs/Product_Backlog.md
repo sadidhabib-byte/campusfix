@@ -2,16 +2,16 @@
 
 Product Owner: Sadid Mehal Habib · Scrum Master: Syed Ashfaq Shafin · Dev Team: the whole team.
 
-34 stories · 129 story points · 6 one-week sprints. Story points use the Fibonacci scale (reference story: CF-16 Upvotes = 3).
+39 stories · 155 story points: 140 MVP (90%) + 15 for system & hierarchy fixes (10%) · 6 one-week sprints. Story points use the Fibonacci scale (reference story: CF-16 Upvotes = 3).
 
 | Sprint | Dates | Theme | Points |
 | --- | --- | --- | --- |
 | 1 | 25 Oct – 31 Oct | Foundations | 23 |
-| 2 | 3 Nov – 9 Nov | Accounts & reporting | 21 |
-| 3 | 10 Nov – 16 Nov | AI assistance | 22 |
-| 4 | 17 Nov – 23 Nov | Routing chain | 22 |
-| 5 | 24 Nov – 30 Nov | Escalation & admin | 23 |
-| 6 | 1 Dec – 7 Dec | Pilot & demo | 18 |
+| 2 | 3 Nov – 9 Nov | Accounts & reporting | 24 |
+| 3 | 10 Nov – 16 Nov | AI assistance | 27 |
+| 4 | 17 Nov – 23 Nov | Routing chain | 27 |
+| 5 | 24 Nov – 30 Nov | Escalation & admin | 28 |
+| 6 | 1 Dec – 7 Dec | Pilot & demo | 26 |
 
 ## Sprint 1: Foundations (25 Oct – 31 Oct)
 
@@ -227,6 +227,17 @@ As a student, I want a feed of open issues filtered by category, so that I can c
 - [ ] Open issues only, newest first
 - [ ] Filter by category and location
 
+### CF-41 Anonymous report
+
+As a student, I want to report a sensitive issue without my name shown to staff, so that I feel safe reporting it.
+
+**MoSCoW:** Could · **Points:** 2 · **Owner:** Sadid Mehal Habib · **Epic:** E2 Reporting · **Requirements:** FR-01
+
+**Acceptance criteria**
+
+- [ ] Checkbox on the report form
+- [ ] Name hidden from L1–L3, visible to the admin only
+
 ## Sprint 4: Routing chain (17 Nov – 23 Nov)
 
 **Goal:** An issue moves L1 → L2 → L3 to Resolved, with a timeline and notifications.
@@ -302,6 +313,18 @@ As an admin, I want the AI to flag inappropriate reports, so that I can review t
 - [ ] Works for Bangla and English text
 - [ ] Never deletes anything
 
+### CF-39 Rate the fix
+
+As a reporter, I want to rate how well my issue was fixed, so that the school can measure service quality.
+
+**MoSCoW:** Should · **Points:** 2 · **Owner:** Syed Ashfaq Shafin · **Epic:** E4 Routing workflow · **Requirements:** Pilot metric
+
+**Acceptance criteria**
+
+- [ ] 1–5 stars once the issue is Resolved
+- [ ] Optional comment
+- [ ] Average rating shown in analytics
+
 ## Sprint 5: Escalation & admin (24 Nov – 30 Nov)
 
 **Goal:** Overdue issues escalate automatically; the Principal and Admin can act.
@@ -364,6 +387,17 @@ As an admin, I want a moderation queue, so that a person decides about flagged r
 - [ ] Approve, hide or remove
 - [ ] The AI can never remove a report alone
 - [ ] Every decision logged
+
+### CF-42 Email alerts
+
+As a teacher, I want an email when an issue reaches my queue, so that I notice it even when I am not logged in.
+
+**MoSCoW:** Could · **Points:** 2 · **Owner:** Tawsif Ahmed · **Epic:** E4 Routing workflow · **Requirements:** FR-07
+
+**Acceptance criteria**
+
+- [ ] Email on a new queue item and on escalation
+- [ ] Each user can turn it off
 
 ## Sprint 6: Pilot & demo (1 Dec – 7 Dec)
 
@@ -436,6 +470,38 @@ As a student, I want the app to work well on a phone, so that I can report from 
 
 - [ ] All pages usable at 360 px
 - [ ] Accessible labels and contrast
+
+### CF-40 Room QR codes
+
+As a student, I want to scan a QR code on the classroom door, so that the room is filled in for me.
+
+**MoSCoW:** Could · **Points:** 3 · **Owner:** Syed Ashfaq Shafin · **Epic:** E2 Reporting · **Requirements:** FR-02
+
+**Acceptance criteria**
+
+- [ ] One printable QR code per room
+- [ ] Scanning opens the report form with the room selected
+
+### CF-43 Export reports
+
+As the principal, I want to export monthly issue reports, so that I can share them with the school management.
+
+**MoSCoW:** Could · **Points:** 2 · **Owner:** Tawsif Ahmed · **Epic:** E6 Administration · **Requirements:** FR-10
+
+**Acceptance criteria**
+
+- [ ] CSV and PDF
+- [ ] Filter by month and department
+
+## System & hierarchy fixes (about 10% of each sprint from Sprint 2)
+
+As the school, we want bugs and hierarchy changes found during the pilot fixed every sprint, so that CampusFix keeps matching how the school really works.
+
+Sprint 2: 3 points · Sprint 3: 3 points · Sprint 4: 3 points · Sprint 5: 3 points · Sprint 6: 3 points
+
+- [ ] QA (Kanon) triages the bug list on day 1
+- [ ] Hierarchy changes from the school applied in the admin data
+- [ ] All earlier tests still pass
 
 ## Won't have (this release)
 
