@@ -1,44 +1,43 @@
-import { createContext, useContext, useState } from 'react'
-import { DEMO_PASSWORD, USERS } from '../mock/data.js'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { api, getToken, setToken } from '../api.js'
 
-// Clickable draft: checks the demo accounts in the browser. Sprint 2 replaces this with the JWT login API.
 const AuthContext = createContext(null)
-const STORAGE_KEY = 'campusfix.demoUser'
-
-function loadUser() {
-  try {
-    return USERS.find((u) => u.loginId === localStorage.getItem(STORAGE_KEY)) || null
-  } catch {
-    return null
-  }
-}
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(loadUser)
+  const [user, setUser] = useState(null)
+  const [checking, setChecking] = useState(Boolean(getToken()))
+  // Bumped by the demo clock and reset so every page reloads its data
+  const [version, setVersion] = useState(0)
 
-  // Returns an error message, or null on success. One generic message, as in the acceptance criteria.
-  const login = (loginId, password) => {
-    const found = USERS.find((u) => u.loginId === loginId.trim().toLowerCase())
-    if (!found || password !== DEMO_PASSWORD) return 'Wrong ID or password.'
+  useEffect(() => {
+    if (!getToken()) return
+    api('/auth/me')
+      .then(setUser)
+      .catch(() => setToken(null))
+      .finally(() => setChecking(false))
+  }, [])
+
+  // Returns an error message, or null on success
+  const login = async (loginId, password) => {
     try {
-      localStorage.setItem(STORAGE_KEY, found.loginId)
-    } catch {
-      // private window: stay logged in for this tab only
+      const { token, user: me } = await api('/auth/login', { method: 'POST', body: { loginId, password } })
+      setToken(token)
+      setUser(me)
+      return null
+    } catch (err) {
+      return err.message
     }
-    setUser(found)
-    return null
   }
 
   const logout = () => {
-    try {
-      localStorage.removeItem(STORAGE_KEY)
-    } catch {
-      // ignore
-    }
+    setToken(null)
     setUser(null)
   }
 
-  return <AuthContext.Provider value={{ user, login, logout }}>{children}</AuthContext.Provider>
+  const refresh = () => setVersion((v) => v + 1)
+
+  if (checking) return null
+  return <AuthContext.Provider value={{ user, login, logout, version, refresh }}>{children}</AuthContext.Provider>
 }
 
 // eslint-disable-next-line react-refresh/only-export-components

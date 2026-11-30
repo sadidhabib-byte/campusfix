@@ -7,22 +7,17 @@ Normal 24 h, Low 72 h), the issue moves up automatically, and finally to the **P
 
 CSE327 Software Engineering · Syed Ashfaq Shafin (frontend) · Sadid Mehal Habib (backend/DB) · Tawsif Ahmed (AI/integration) · Kanon Hossain (QA)
 
-## Draft website (clickable demo)
+## Pilot demo
 
-The frontend currently runs as a clickable draft: every page works on sample data kept in the browser, so it
-needs no database or API. The yellow bar on every page has **+1 h / +24 h** to fast-forward the deadline clock
-and show escalation, plus **Reset demo**.
-
-```bash
-cd frontend
-npm install
-npm run dev                     # http://localhost:5173, every demo password is campusfix123
-npm run e2e:demo                # in a second terminal: clicks through the Class 7-B story in Edge
-```
+Since Sprint 2 the website runs on the real API and database (see [Run it locally](#run-it-locally)). With
+`DEMO_MODE=1` in `backend/.env`, the yellow bar on every page has **+1 h / +24 h**, which move every open
+deadline back so an escalation can be shown live, and **Reset demo**, which restores the 5 sample issues.
 
 Demo script: log in as `s-7-b-1` and report "Ceiling fan in Class 7-B is sparking" → `teacher-7-b` forwards it →
 `coord-middle` assigns Maintenance → `staff-maint` presses +1 h twice → `principal` reassigns it →
 `staff-maint` starts work and resolves it → `s-7-b-1` sees the full timeline.
+
+`npm run e2e:demo` in `frontend/` clicks through that story in Edge (add `--mobile` for phone size).
 
 | Folder | What | Stack | Port |
 | --- | --- | --- | --- |
@@ -70,8 +65,9 @@ The seed creates demo accounts for the school structure. Every one uses the pass
 ## Tests
 
 ```bash
-cd backend && npm test
+cd backend && npm test                             # needs the seeded database
 cd frontend && npm run lint && npm run build
+cd frontend && npm run e2e:demo                    # needs the API and npm run dev running
 cd ai-service && python -m pytest -q
 cd ai-service && python scripts/baseline_eval.py   # dataset baseline, needs requirements-ml.txt
 ```
@@ -82,4 +78,4 @@ GitHub Actions runs all three on every push and pull request ([.github/workflows
 
 - Branch from `main` as `feature/<short-name>`, open a PR, and get one review before merging.
 - Done = merged, CI green, demoable, docs updated.
-- Sprint plan: 6 one-week sprints. See the Notion sprint board and `docs/CampusFix_Proposal_with_Pilot_and_Sprints.pptx`.
+- Backlog and sprint plan: [docs/Product_Backlog_v2.md](docs/Product_Backlog_v2.md) and `docs/CampusFix_Project_Update_2.pptx`.

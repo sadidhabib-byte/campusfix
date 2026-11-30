@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { LEVEL_LABEL, STATUS_LABEL, timeLeft } from '../mock/format.js'
+import { LEVEL_LABEL, STATUS_LABEL, timeLeft } from '../lib/format.js'
 
 const PRIORITY_STYLE = {
   URGENT: 'bg-red-50 text-red-700 ring-red-200',
@@ -27,12 +27,11 @@ export const StatusBadge = ({ status }) => <Badge className={STATUS_STYLE[status
 
 export const LevelBadge = ({ level }) => <Badge className="bg-white text-slate-600 ring-1 ring-slate-200">{LEVEL_LABEL[level]}</Badge>
 
-export function TimeLeft({ issue, now }) {
-  const t = timeLeft(issue, now)
+export function TimeLeft({ issue }) {
+  const t = timeLeft(issue)
   if (!t) return null
-  const soon = !t.overdue && t.ms < 0.25 * (issue.dueAt - issue.levelEnteredAt)
   return (
-    <span className={`text-xs font-semibold ${t.overdue ? 'text-red-600' : soon ? 'text-escalated' : 'text-slate-500'}`}>
+    <span className={`text-xs font-semibold ${t.overdue ? 'text-red-600' : t.soon ? 'text-escalated' : 'text-slate-500'}`}>
       ⏱ {t.text}
     </span>
   )
@@ -50,7 +49,7 @@ export function PageTitle({ title, sub, children }) {
   )
 }
 
-export function IssueRow({ issue, now, children }) {
+export function IssueRow({ issue, children }) {
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-slate-200 bg-white p-4">
       <div className="min-w-0 flex-1">
@@ -63,7 +62,7 @@ export function IssueRow({ issue, now, children }) {
           <StatusBadge status={issue.status} />
           <LevelBadge level={issue.level} />
           {issue.escalations > 0 && <Badge className="bg-amber-50 text-escalated">Escalated ×{issue.escalations}</Badge>}
-          <TimeLeft issue={issue} now={now} />
+          <TimeLeft issue={issue} />
         </div>
       </div>
       {children && <div className="flex flex-wrap gap-2">{children}</div>}
@@ -78,6 +77,12 @@ export const Button = ({ variant = 'primary', className = '', ...props }) => (
     } ${className}`}
     {...props}
   />
+)
+
+export const Loading = () => <p className="text-sm text-slate-500">Loading…</p>
+
+export const ErrorNote = ({ error }) => (
+  <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm font-medium text-red-700">{error.message}</p>
 )
 
 export const Empty = ({ children }) => (

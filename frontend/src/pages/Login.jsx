@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { HOME_BY_ROLE, ROLE_LABELS } from '../auth/roles.js'
-import { DEMO_PASSWORD, USERS } from '../mock/data.js'
+import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '../demoAccounts.js'
 import { fieldClass } from '../components/ui.jsx'
 
 export default function Login() {
@@ -11,15 +11,17 @@ export default function Login() {
   const [loginId, setLoginId] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
 
   if (user) return <Navigate to={HOME_BY_ROLE[user.role]} replace />
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
-    const err = login(loginId, password)
+    setBusy(true)
+    const err = await login(loginId, password)
+    setBusy(false)
     if (err) return setError(err)
-    const role = USERS.find((u) => u.loginId === loginId.trim().toLowerCase()).role
-    navigate(HOME_BY_ROLE[role])
+    navigate('/')
   }
 
   const fill = (id) => {
@@ -42,20 +44,22 @@ export default function Login() {
 
         {error && <p role="alert" className="mt-3 text-sm font-medium text-red-600">{error}</p>}
 
-        <button className="mt-6 w-full rounded-lg bg-brand py-2.5 font-semibold text-white hover:opacity-90">Sign in</button>
+        <button disabled={busy} className="mt-6 w-full rounded-lg bg-brand py-2.5 font-semibold text-white hover:opacity-90 disabled:opacity-60">
+          {busy ? 'Signing in…' : 'Sign in'}
+        </button>
       </form>
 
       <aside className="w-full max-w-sm rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm">
-        <h2 className="font-semibold text-amber-900">Draft demo accounts</h2>
+        <h2 className="font-semibold text-amber-900">Pilot demo accounts</h2>
         <p className="mt-1 text-amber-800">
           Click one to fill the form. Password for all: <code className="font-semibold">{DEMO_PASSWORD}</code>
         </p>
         <ul className="mt-3 space-y-1">
-          {USERS.map((u) => (
-            <li key={u.loginId}>
-              <button type="button" onClick={() => fill(u.loginId)} className="flex w-full justify-between gap-2 rounded-md px-2 py-1.5 text-left hover:bg-amber-100">
-                <span className="font-mono">{u.loginId}</span>
-                <span className="text-amber-800">{ROLE_LABELS[u.role]}</span>
+          {DEMO_ACCOUNTS.map(([id, role]) => (
+            <li key={id}>
+              <button type="button" onClick={() => fill(id)} className="flex w-full justify-between gap-2 rounded-md px-2 py-1.5 text-left hover:bg-amber-100">
+                <span className="font-mono">{id}</span>
+                <span className="text-amber-800">{ROLE_LABELS[role]}</span>
               </button>
             </li>
           ))}

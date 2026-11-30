@@ -2,6 +2,7 @@
 // All people are placeholders: replace with real staff during onboarding.
 import bcrypt from 'bcryptjs';
 import { PrismaClient } from '@prisma/client';
+import { createSampleIssues } from '../src/demo.js';
 
 const prisma = new PrismaClient();
 const DEMO_PASSWORD = 'campusfix123';
@@ -96,6 +97,8 @@ async function main() {
       create: { building: 'Main Building', room },
     });
   }
+
+  if ((await prisma.issue.count()) === 0) await createSampleIssues();
 
   console.log(`Seeded. Every demo account uses the password "${DEMO_PASSWORD}".`);
 }

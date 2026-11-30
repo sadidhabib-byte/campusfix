@@ -1,4 +1,4 @@
-// Stand-in for the AI service in the clickable draft: keyword rules, not the real embedding model.
+// Keyword stand-in for the AI category/priority suggestion until the AI service connects (Sprint 3, PB-08).
 
 const CATEGORY_WORDS = {
   Electrical: ['fan', 'light', 'spark', 'wire', 'ac', 'air', 'conditioner', 'socket', 'power', 'electric', 'switch', 'bulb'],
@@ -31,20 +31,4 @@ export function suggest(text) {
   }
   const priority = ws.some((w) => URGENT_WORDS.includes(w)) ? 'URGENT' : ws.some((w) => LOW_WORDS.includes(w)) ? 'LOW' : 'NORMAL'
   return { category: best, priority, confidence: hits ? Math.min(0.95, 0.6 + 0.12 * hits) : 0.35 }
-}
-
-// Open issues at the same location that share enough words with the draft report.
-export function similar(text, location, issues) {
-  const a = new Set(words(text))
-  if (a.size < 2) return []
-  return issues
-    .filter((i) => i.location === location && !['RESOLVED', 'REJECTED'].includes(i.status) && !i.hidden)
-    .map((i) => {
-      const b = new Set(words(`${i.title} ${i.description}`))
-      const shared = [...a].filter((w) => b.has(w)).length
-      return { issue: i, score: shared / Math.min(a.size, b.size) }
-    })
-    .filter((m) => m.score >= 0.34)
-    .sort((x, y) => y.score - x.score)
-    .slice(0, 3)
 }

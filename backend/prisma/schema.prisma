@@ -171,7 +171,7 @@ model Issue {
   departmentId      Int?
   department        Department? @relation(fields: [departmentId], references: [id])
   levelEnteredAt    DateTime    @default(now())
-  dueAt             DateTime // levelEnteredAt + SlaPolicy.hoursPerLevel
+  dueAt             DateTime? // levelEnteredAt + SlaPolicy.hoursPerLevel; null when resolved or with the Principal
   reminderSentAt    DateTime?
   escalationCount   Int         @default(0)
 
