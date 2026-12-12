@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 export const config = {
   port: Number(process.env.PORT || 4000),
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
@@ -7,4 +9,6 @@ export const config = {
   escalationIntervalMs: Number(process.env.ESCALATION_INTERVAL_MS || 30000),
   // Demo controls (fast-forward the clock, reset sample data) for presenting the pilot. Never on in production.
   demoMode: process.env.DEMO_MODE === '1',
+  // Built website to serve on the same port (npm run build in frontend/); unset to serve the API only
+  frontendDist: process.env.FRONTEND_DIST ?? fileURLToPath(new URL('../../frontend/dist', import.meta.url)),
 };

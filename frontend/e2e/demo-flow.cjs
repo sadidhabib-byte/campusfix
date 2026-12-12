@@ -1,9 +1,9 @@
 // Clicks through the Class 7-B story against the real API + database, and optionally saves screenshots.
-// Needs the API (DEMO_MODE=1) and `npm run dev` running. Usage: node e2e/demo-flow.cjs [screenshot-folder] [--mobile]
+// Needs the API (DEMO_MODE=1) and `npm run dev` running, or set APP_URL to the API serving the built site. Usage: node e2e/demo-flow.cjs [screenshot-folder] [--mobile]
 const { chromium } = require('playwright-core')
 const OUT = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : null
 const MOBILE = process.argv.includes('--mobile')
-const URL = 'http://localhost:5173'
+const URL = process.env.APP_URL || 'http://localhost:5173' // http://localhost:4000 when the API serves the built site
 
 ;(async () => {
   const browser = await chromium.launch({ channel: 'msedge', headless: true })

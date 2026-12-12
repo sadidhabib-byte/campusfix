@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -9,7 +11,8 @@ import { api, demo } from './routes.js';
 export function createApp() {
   const app = express();
 
-  app.use(helmet());
+  // The pilot demo is served over plain http on the local network, so browsers must not upgrade requests to https
+  app.use(helmet({ contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } }, strictTransportSecurity: false }));
   app.use(cors({ origin: config.corsOrigin }));
   app.use(express.json({ limit: '25mb' })); // up to 3 photos of 5 MB each, sent as data URLs
 
@@ -31,6 +34,13 @@ export function createApp() {
   app.use('/api/auth', authRouter);
   if (config.demoMode) app.use('/api/demo', demo);
   app.use('/api', api);
+
+  // Serve the built website from the same port, so a phone on the same Wi-Fi needs only one address.
+  // Any other GET falls back to index.html so React Router can handle deep links like /issues/CF-0006.
+  if (config.frontendDist && fs.existsSync(path.join(config.frontendDist, 'index.html'))) {
+    app.use(express.static(config.frontendDist));
+    app.get('/{*page}', (req, res) => res.sendFile(path.join(config.frontendDist, 'index.html')));
+  }
 
   app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 

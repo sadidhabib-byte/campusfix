@@ -9,8 +9,9 @@ test('GET /api/health returns ok', async () => {
   assert.equal(res.body.status, 'ok');
 });
 
-test('unknown route returns 404 JSON', async () => {
-  const res = await request(createApp()).get('/nope');
+test('unknown non-page route returns 404 JSON', async () => {
+  // GET falls back to the website's index.html so phone deep links work; other methods still 404
+  const res = await request(createApp()).post('/nope');
   assert.equal(res.status, 404);
   assert.equal(res.body.error, 'Not found');
 });
