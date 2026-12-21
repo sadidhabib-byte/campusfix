@@ -17,3 +17,6 @@ Thumbs.db
 
 # Office lock files
 ~$*
+
+# Built Android app (tools/android/build-apk.ps1)
+CampusFix.apk

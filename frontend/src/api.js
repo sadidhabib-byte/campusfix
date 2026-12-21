@@ -33,6 +33,7 @@ export const needsServer = () => isNativeApp() && !getServer()
 // "192.168.1.5", "192.168.1.5:4000" or "http://192.168.1.5:4000/" → "http://192.168.1.5:4000" (throws if invalid)
 export function normalizeServer(input) {
   const raw = input.trim()
+  if (!raw || /\s/.test(raw)) throw new Error('Not an address')
   const url = new URL(/^https?:\/\//i.test(raw) ? raw : `http://${raw}`)
   if (!url.port) url.port = '4000'
   return url.origin
