@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { api, useLoad } from '../api.js'
-import { EVENT_LABEL, formatTime } from '../lib/format.js'
+import { EVENT_LABEL, formatTime, isOpen } from '../lib/format.js'
 import { Badge, Button, ErrorNote, LevelBadge, Loading, PriorityBadge, StatusBadge, TimeLeft, fieldClass } from '../components/ui.jsx'
 
 const DOT = { ESCALATED: 'bg-escalated', RESOLVED: 'bg-brand', REJECTED: 'bg-slate-400', CREATED: 'bg-ink' }
@@ -95,6 +95,28 @@ function Actions({ issue, departments, onDone }) {
   )
 }
 
+// PB-14: students and teachers support an open issue that affects them too, instead of reporting it again
+function SupportButton({ issue, onDone }) {
+  const { user } = useAuth()
+  const [busy, setBusy] = useState(false)
+  const canSupport = ['STUDENT', 'TEACHER'].includes(user.role) && !issue.mine && isOpen(issue)
+  const toggle = async () => {
+    setBusy(true)
+    try {
+      await api(`/issues/${issue.code}/support`, { method: 'POST' })
+      onDone()
+    } finally {
+      setBusy(false)
+    }
+  }
+  if (!canSupport) return <Badge className="bg-slate-100 text-slate-700">▲ {issue.supporters} supporting</Badge>
+  return (
+    <Button variant="secondary" disabled={busy} onClick={toggle}>
+      ▲ {issue.supportedByMe ? 'Supported' : 'Support'} · {issue.supporters}
+    </Button>
+  )
+}
+
 export default function IssueDetail() {
   const { code } = useParams()
   const { version } = useAuth()
@@ -126,7 +148,10 @@ export default function IssueDetail() {
             {issue.photos.map((src, i) => <img key={i} src={src} alt={`Photo ${i + 1}`} className="h-32 w-32 rounded-xl object-cover" />)}
           </div>
         )}
-        <p className="text-sm text-slate-500">Reported by {issue.reporter} · category {issue.category}</p>
+        <div className="flex flex-wrap items-center gap-3 text-sm text-slate-500">
+          <SupportButton issue={issue} onDone={reload} />
+          <span>Reported by {issue.reporter} · category {issue.category}</span>
+        </div>
         {meta.data && (
           <Actions
             key={`${issue.level}-${issue.status}`}

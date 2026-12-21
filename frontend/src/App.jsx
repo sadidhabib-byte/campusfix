@@ -10,6 +10,8 @@ import IssueDetail from './pages/IssueDetail.jsx'
 import Queue from './pages/Queue.jsx'
 import Oversight from './pages/Oversight.jsx'
 import Admin from './pages/Admin.jsx'
+import ServerSetup from './pages/ServerSetup.jsx'
+import { needsServer } from './api.js'
 
 function Home() {
   const { user } = useAuth()
@@ -17,9 +19,11 @@ function Home() {
 }
 
 export default function App() {
+  if (needsServer()) return <ServerSetup />
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/server" element={<ServerSetup />} />
       <Route element={<RequireRole><Layout /></RequireRole>}>
         <Route index element={<Home />} />
         <Route path="report" element={<RequireRole roles={CAN_REPORT}><ReportIssue /></RequireRole>} />

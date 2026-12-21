@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { CAN_REPORT, HAS_QUEUE, ROLE_LABELS, ROLES } from '../auth/roles.js'
 import { api } from '../api.js'
+import { duration } from '../lib/format.js'
 
 const NAV = [
   { to: '/report', label: 'Report issue', roles: CAN_REPORT },
@@ -11,6 +12,65 @@ const NAV = [
   { to: '/oversight', label: 'Oversight', roles: [ROLES.PRINCIPAL] },
   { to: '/admin', label: 'Admin', roles: [ROLES.ADMIN] },
 ]
+
+// PB-10: bell with unread count; checks every 15 s and whenever the demo clock moves
+const POLL_MS = 15000
+const ago = (at) => (Date.now() - Date.parse(at) < 60000 ? 'just now' : `${duration(Date.now() - Date.parse(at))} ago`)
+
+function Bell() {
+  const { version } = useAuth()
+  const [data, setData] = useState({ unread: 0, items: [] })
+  const [open, setOpen] = useState(false)
+
+  const load = useCallback(() => {
+    api('/notifications').then(setData).catch(() => {})
+  }, [])
+  useEffect(() => {
+    load()
+    const t = setInterval(load, POLL_MS)
+    return () => clearInterval(t)
+  }, [load, version])
+
+  const toggle = () => {
+    if (!open && data.unread) api('/notifications/read', { method: 'POST' }).then(load).catch(() => {})
+    setOpen(!open)
+  }
+
+  return (
+    <div className="relative">
+      <button onClick={toggle} aria-label={`Notifications, ${data.unread} unread`} className="relative rounded-md p-1.5 hover:bg-slate-100">
+        <span aria-hidden>🔔</span>
+        {data.unread > 0 && (
+          <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-red-600 px-1 text-center text-xs font-bold text-white">{data.unread}</span>
+        )}
+      </button>
+      {open && (
+        <>
+        {/* On a phone the list covers the bell, so tapping anywhere outside it (or Close) closes it */}
+        <button aria-label="Close notifications" onClick={() => setOpen(false)} className="fixed inset-0 z-10 cursor-default" />
+        <div className="fixed inset-x-3 top-16 z-20 max-h-[70vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80">
+          <div className="flex items-center justify-between px-2 pb-1">
+            <span className="text-sm font-semibold">Notifications</span>
+            <button onClick={() => setOpen(false)} className="rounded-md px-2 py-1 text-sm text-slate-500 hover:bg-slate-100">Close</button>
+          </div>
+          {data.items.length === 0 && <p className="p-3 text-sm text-slate-500">No notifications yet.</p>}
+          {data.items.map((n) => (
+            <Link
+              key={n.id}
+              to={n.code ? `/issues/${n.code}` : '#'}
+              onClick={() => setOpen(false)}
+              className={`block rounded-lg p-2 text-sm hover:bg-slate-50 ${n.read ? 'text-slate-500' : 'font-medium'}`}
+            >
+              {n.message}
+              <span className="block text-xs font-normal text-slate-400">{ago(n.at)}</span>
+            </Link>
+          ))}
+        </div>
+        </>
+      )}
+    </div>
+  )
+}
 
 // Pilot demo controls: only work when the API runs with DEMO_MODE=1
 function DemoBar() {
@@ -73,6 +133,7 @@ export default function Layout() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-3 text-sm">
+            <Bell />
             <span className="hidden text-slate-500 sm:inline">
               {user.name}
               {user.name !== ROLE_LABELS[user.role] && ` · ${ROLE_LABELS[user.role]}`}

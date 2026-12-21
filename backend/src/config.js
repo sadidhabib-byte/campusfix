@@ -2,7 +2,8 @@ import { fileURLToPath } from 'node:url';
 
 export const config = {
   port: Number(process.env.PORT || 4000),
-  corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  // '*' (default) allows any origin, which is safe here because auth is a bearer token, never a cookie
+  corsOrigin: !process.env.CORS_ORIGIN || process.env.CORS_ORIGIN === '*' ? true : process.env.CORS_ORIGIN.split(','),
   jwtSecret: process.env.JWT_SECRET || 'dev-only-secret-change-me',
   aiServiceUrl: process.env.AI_SERVICE_URL || 'http://localhost:8000',
   // How often the escalation job checks deadlines; NFR-05 needs at most 60 s

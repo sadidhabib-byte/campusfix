@@ -3,6 +3,7 @@ import { prisma } from './db.js';
 import { requireAuth, requireRole } from './auth.js';
 import { httpError } from './errors.js';
 import { createSampleIssues } from './demo.js';
+import { DUPLICATE_THRESHOLD, callAi, wordOverlap } from './ai.js';
 import * as wf from './workflow.js';
 
 export const api = Router();
@@ -56,6 +57,126 @@ api.post('/issues/:code/assign', act(wf.assign));
 api.post('/issues/:code/start', act((code, user) => wf.start(code, user)));
 api.post('/issues/:code/resolve', act(wf.resolve));
 api.post('/issues/:code/reject', act(wf.reject));
+
+// PB-14: support (upvote) an open issue instead of reporting it again; posting again removes the support
+api.post('/issues/:code/support', requireRole('STUDENT', 'TEACHER'), async (req, res) => {
+  const issue = await prisma.issue.findUnique({ where: { code: req.params.code } });
+  if (!issue || issue.isHidden) throw httpError(404, `Issue ${req.params.code} not found.`);
+  const key = { userId_issueId: { userId: req.user.id, issueId: issue.id } };
+  if (await prisma.upvote.findUnique({ where: key })) await prisma.upvote.delete({ where: key });
+  else await prisma.upvote.create({ data: { userId: req.user.id, issueId: issue.id } });
+  const updated = await prisma.issue.findUnique({ where: { id: issue.id }, include: wf.ISSUE_INCLUDE });
+  res.json(wf.serialize(updated, req.user));
+});
+
+// PB-08: category and priority from the AI model; { source: 'unavailable' } lets the form fall back to keywords
+api.post('/ai/suggest', async (req, res) => {
+  const text = `${req.body?.title ?? ''} ${req.body?.description ?? ''}`.trim();
+  const result = text.split(/\s+/).length >= 2 ? await callAi('/classify', { text }) : null;
+  res.json(result ? { source: 'ai', ...result } : { source: 'unavailable' });
+});
+
+// PB-09: open issues at the same place, in the same category and priority, that read like this report
+api.post('/issues/similar', async (req, res) => {
+  const { title = '', description = '', locationId, categoryId, priority } = req.body ?? {};
+  const text = `${title} ${description}`.trim();
+  if (!locationId || text.split(/\s+/).length < 2) return res.json({ source: 'none', matches: [] });
+  const candidates = await prisma.issue.findMany({
+    where: {
+      status: { in: wf.OPEN }, isHidden: false, locationId: Number(locationId),
+      ...(categoryId ? { categoryId: Number(categoryId) } : {}), ...(priority ? { priority } : {}),
+    },
+    include: wf.ISSUE_INCLUDE,
+    orderBy: { createdAt: 'desc' },
+    take: 50,
+  });
+  const ai = await callAi('/similar', { text, candidates: candidates.map((c) => ({ id: c.code, text: `${c.title} ${c.description}` })) });
+  const scores = ai
+    ? Object.fromEntries(ai.matches.map((m) => [m.id, m.score]))
+    : Object.fromEntries(candidates.map((c) => [c.code, wordOverlap(text, `${c.title} ${c.description}`)]));
+  const threshold = ai ? DUPLICATE_THRESHOLD : 0.5;
+  const matches = candidates
+    .map((c) => ({ ...wf.serialize(c, req.user), score: scores[c.code] ?? 0 }))
+    .filter((m) => m.score >= threshold)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map(({ code, title, status, level, priority, supporters, supportedByMe, score }) => ({
+      code, title, status, level, priority, supporters, supportedByMe, score,
+    }));
+  res.json({ source: ai ? 'ai' : 'keywords', matches });
+});
+
+// PB-10: my notifications, newest first
+api.get('/notifications', async (req, res) => {
+  const [items, unread] = await Promise.all([
+    prisma.notification.findMany({
+      where: { userId: req.user.id },
+      orderBy: { createdAt: 'desc' },
+      take: 30,
+      include: { issue: { select: { code: true } } },
+    }),
+    prisma.notification.count({ where: { userId: req.user.id, readAt: null } }),
+  ]);
+  res.json({
+    unread,
+    items: items.map((n) => ({ id: n.id, message: n.message, code: n.issue?.code ?? null, at: n.createdAt, read: Boolean(n.readAt) })),
+  });
+});
+
+api.post('/notifications/read', async (req, res) => {
+  await prisma.notification.updateMany({ where: { userId: req.user.id, readAt: null }, data: { readAt: new Date() } });
+  res.json({ ok: true });
+});
+
+// PB-11: one page for the Principal: open issues per level, missed deadlines, and what is about to be missed
+const LEVEL_OWNER = { L1_CLASS_TEACHER: 'Class Teacher', L2_COORDINATOR: 'Section Coordinator', L3_DEPARTMENT: 'Department' };
+api.get('/oversight', requireRole('PRINCIPAL', 'ADMIN'), async (req, res) => {
+  const now = Date.now();
+  const [open, escalations, resolved] = await Promise.all([
+    prisma.issue.findMany({ where: { status: { in: wf.OPEN }, isHidden: false }, include: wf.ISSUE_INCLUDE }),
+    prisma.issueEvent.findMany({
+      where: { type: 'ESCALATED' },
+      orderBy: { createdAt: 'desc' },
+      take: 20,
+      include: {
+        issue: {
+          select: {
+            code: true, title: true, priority: true,
+            classroom: { select: { name: true, classTeacher: { select: { name: true } }, section: { select: { coordinator: { select: { name: true } } } } } },
+            department: { select: { name: true } },
+          },
+        },
+      },
+    }),
+    prisma.issue.findMany({ where: { status: 'RESOLVED', resolvedAt: { not: null } }, select: { createdAt: true, resolvedAt: true } }),
+  ]);
+  const whoMissed = (e) =>
+    ({
+      L1_CLASS_TEACHER: e.issue.classroom?.classTeacher?.name,
+      L2_COORDINATOR: e.issue.classroom?.section?.coordinator?.name,
+      L3_DEPARTMENT: e.issue.department?.name,
+    })[e.fromLevel] ?? LEVEL_OWNER[e.fromLevel];
+  const dueSoon = open
+    .filter((i) => i.dueAt && i.dueAt.getTime() - now < 0.25 * (i.dueAt.getTime() - i.levelEnteredAt.getTime()))
+    .sort((a, b) => a.dueAt - b.dueAt);
+  const hours = resolved.map((i) => (i.resolvedAt - i.createdAt) / 3600000);
+  res.json({
+    openByLevel: Object.fromEntries(
+      ['L1_CLASS_TEACHER', 'L2_COORDINATOR', 'L3_DEPARTMENT', 'PRINCIPAL'].map((l) => [l, open.filter((i) => i.currentLevel === l).length]),
+    ),
+    totals: {
+      open: open.length,
+      resolved: resolved.length,
+      escalationsLast20: escalations.length,
+      avgHoursToResolve: hours.length ? Math.round((hours.reduce((a, b) => a + b, 0) / hours.length) * 10) / 10 : null,
+    },
+    missed: escalations.map((e) => ({
+      code: e.issue.code, title: e.issue.title, priority: e.issue.priority, at: e.createdAt,
+      level: e.fromLevel, owner: LEVEL_OWNER[e.fromLevel], who: whoMissed(e), movedTo: e.toLevel,
+    })),
+    dueSoon: dueSoon.map((i) => wf.serialize(i, req.user)),
+  });
+});
 
 // Demo controls for presenting the pilot: only mounted when DEMO_MODE=1
 export const demo = Router();

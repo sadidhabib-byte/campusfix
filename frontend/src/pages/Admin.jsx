@@ -1,14 +1,186 @@
-import { PageTitle } from '../components/ui.jsx'
+import { useState } from 'react'
+import { useAuth } from '../auth/AuthContext.jsx'
+import { ROLE_LABELS } from '../auth/roles.js'
+import { api, useLoad } from '../api.js'
+import { Badge, Button, ErrorNote, Loading, PageTitle, fieldClass } from '../components/ui.jsx'
 
-// Admin tools are PB-12 (Should, Sprint 4). Until then the school structure comes from the seed data.
+const TABS = ['Users', 'Add user', 'Deadlines']
+
+function Users({ data, reload }) {
+  const { user: me } = useAuth()
+  const [resetFor, setResetFor] = useState(null)
+  const [password, setPassword] = useState('')
+  const [note, setNote] = useState(null)
+  const [error, setError] = useState(null)
+
+  const run = async (fn, done) => {
+    setError(null)
+    try {
+      await fn()
+      setNote(done)
+      reload()
+    } catch (err) {
+      setError(err)
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      {note && <p className="rounded-lg bg-brand-tint p-3 text-sm font-medium text-brand">{note}</p>}
+      {error && <ErrorNote error={error} />}
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-slate-50 text-slate-500">
+            <tr><th className="p-3">Login ID</th><th className="p-3">Name</th><th className="p-3">Role</th><th className="p-3">Class / section / dept</th><th className="p-3">Actions</th></tr>
+          </thead>
+          <tbody>
+            {data.users.map((u) => (
+              <tr key={u.id} className={`border-t border-slate-100 ${u.isActive ? '' : 'text-slate-400'}`}>
+                <td className="p-3 font-mono">{u.loginId}</td>
+                <td className="p-3">{u.name} {!u.isActive && <Badge className="bg-slate-100 text-slate-500">Deactivated</Badge>}</td>
+                <td className="p-3">{ROLE_LABELS[u.role]}</td>
+                <td className="p-3 text-slate-500">{u.place ?? '—'}</td>
+                <td className="p-3">
+                  <div className="flex flex-wrap gap-2">
+                    {u.id !== me.id && (
+                      <Button variant="secondary" onClick={() => run(
+                        () => api(`/admin/users/${u.id}`, { method: 'PATCH', body: { isActive: !u.isActive } }),
+                        `${u.loginId} ${u.isActive ? 'can no longer log in' : 'can log in again'}.`,
+                      )}>
+                        {u.isActive ? 'Deactivate' : 'Reactivate'}
+                      </Button>
+                    )}
+                    <Button variant="secondary" onClick={() => { setResetFor(resetFor === u.id ? null : u.id); setPassword('') }}>Reset password</Button>
+                  </div>
+                  {resetFor === u.id && (
+                    <div className="mt-2 flex gap-2">
+                      <input type="text" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="New password (6+ characters)" className={fieldClass} />
+                      <Button disabled={password.length < 6} onClick={() => run(
+                        () => api(`/admin/users/${u.id}/password`, { method: 'POST', body: { password } }),
+                        `New password set for ${u.loginId}.`,
+                      ).then(() => setResetFor(null))}>Save</Button>
+                    </div>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
+function AddUser({ data, reload }) {
+  const empty = { loginId: '', name: '', role: 'STUDENT', password: '', classroomId: '', sectionId: '', departmentId: '' }
+  const [form, setForm] = useState(empty)
+  const [note, setNote] = useState(null)
+  const [error, setError] = useState(null)
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+
+  const submit = async (e) => {
+    e.preventDefault()
+    setError(null)
+    try {
+      const u = await api('/admin/users', { method: 'POST', body: form })
+      setNote(`Created ${u.loginId} (${ROLE_LABELS[u.role]}${u.place ? `, ${u.place}` : ''}).`)
+      setForm(empty)
+      reload()
+    } catch (err) {
+      setError(err)
+    }
+  }
+
+  const select = (key, label, options, required) => (
+    <label className="block text-sm font-medium">
+      {label}{required && ' *'}
+      <select value={form[key]} onChange={set(key)} className={`mt-1 ${fieldClass}`}>
+        <option value="">{required ? 'Choose…' : 'None'}</option>
+        {options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+      </select>
+    </label>
+  )
+
+  return (
+    <form onSubmit={submit} className="max-w-lg space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block text-sm font-medium">Login ID *<input value={form.loginId} onChange={set('loginId')} className={`mt-1 ${fieldClass}`} placeholder="e.g. s-7-b-3" /></label>
+        <label className="block text-sm font-medium">Name *<input value={form.name} onChange={set('name')} className={`mt-1 ${fieldClass}`} /></label>
+        <label className="block text-sm font-medium">
+          Role *
+          <select value={form.role} onChange={set('role')} className={`mt-1 ${fieldClass}`}>
+            {Object.entries(ROLE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        </label>
+        <label className="block text-sm font-medium">Password *<input type="text" value={form.password} onChange={set('password')} className={`mt-1 ${fieldClass}`} placeholder="6+ characters" /></label>
+        {form.role === 'STUDENT' && select('classroomId', 'Class', data.classrooms, true)}
+        {form.role === 'TEACHER' && select('classroomId', 'Class teacher of', data.classrooms)}
+        {form.role === 'COORDINATOR' && select('sectionId', 'Coordinator of', data.sections)}
+        {form.role === 'DEPT_STAFF' && select('departmentId', 'Department', data.departments, true)}
+      </div>
+      {['TEACHER', 'COORDINATOR'].includes(form.role) && (
+        <p className="text-xs text-slate-500">Choosing a class or section makes this person its new L1 or L2 owner.</p>
+      )}
+      {note && <p className="rounded-lg bg-brand-tint p-3 text-sm font-medium text-brand">{note}</p>}
+      {error && <ErrorNote error={error} />}
+      <Button>Create user</Button>
+    </form>
+  )
+}
+
+function Deadlines({ data, reload }) {
+  const [hours, setHours] = useState(data.deadlines)
+  const [note, setNote] = useState(null)
+  const [error, setError] = useState(null)
+
+  const save = async () => {
+    setError(null)
+    try {
+      await api('/admin/deadlines', { method: 'PUT', body: hours })
+      setNote('Saved. New deadlines apply from the next time an issue reaches a level.')
+      reload()
+    } catch (err) {
+      setError(err)
+    }
+  }
+
+  return (
+    <div className="max-w-md space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
+      <p className="text-sm text-slate-600">Hours each level gets before an issue escalates to the next one.</p>
+      {['URGENT', 'NORMAL', 'LOW'].map((p) => (
+        <label key={p} className="flex items-center justify-between gap-4 text-sm font-medium">
+          {p[0] + p.slice(1).toLowerCase()}
+          <input type="number" min={0.25} max={168} step={0.25} value={hours[p]} onChange={(e) => setHours({ ...hours, [p]: e.target.value })} className={`${fieldClass} w-28`} />
+        </label>
+      ))}
+      {note && <p className="rounded-lg bg-brand-tint p-3 text-sm font-medium text-brand">{note}</p>}
+      {error && <ErrorNote error={error} />}
+      <Button onClick={save}>Save deadlines</Button>
+    </div>
+  )
+}
+
+const PANELS = { Users, 'Add user': AddUser, Deadlines }
+
+// PB-12: admin basics
 export default function Admin() {
+  const [tab, setTab] = useState('Users')
+  const { data, error, loading, reload } = useLoad('/admin/structure')
+  const Panel = PANELS[tab]
+
   return (
     <>
-      <PageTitle title="Administration" sub="Users, school structure and deadlines arrive in Sprint 4 (Should)." />
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-600">
-        The pilot currently runs on the seeded school structure: 3 sections, 6 classrooms, 3 departments and deadlines of
-        2 h (Urgent), 24 h (Normal) and 72 h (Low) per level.
+      <PageTitle title="Administration" sub="Accounts and deadline rules for the school." />
+      <div className="mb-5 flex flex-wrap gap-1">
+        {TABS.map((t) => (
+          <button key={t} onClick={() => setTab(t)} className={`rounded-md px-3 py-1.5 text-sm font-medium ${t === tab ? 'bg-brand-tint text-brand' : 'text-slate-600 hover:bg-slate-100'}`}>
+            {t}
+          </button>
+        ))}
       </div>
+      {loading && <Loading />}
+      {error && <ErrorNote error={error} />}
+      {data && <Panel key={tab} data={data} reload={reload} />}
     </>
   )
 }

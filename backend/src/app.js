@@ -7,12 +7,14 @@ import { config } from './config.js';
 import { prisma } from './db.js';
 import { authRouter } from './auth.js';
 import { api, demo } from './routes.js';
+import { admin } from './admin.js';
 
 export function createApp() {
   const app = express();
 
   // The pilot demo is served over plain http on the local network, so browsers must not upgrade requests to https
   app.use(helmet({ contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } }, strictTransportSecurity: false }));
+  // Bearer-token auth, no cookies: any origin may call the API (the Android app runs from its own origin)
   app.use(cors({ origin: config.corsOrigin }));
   app.use(express.json({ limit: '25mb' })); // up to 3 photos of 5 MB each, sent as data URLs
 
@@ -33,6 +35,7 @@ export function createApp() {
 
   app.use('/api/auth', authRouter);
   if (config.demoMode) app.use('/api/demo', demo);
+  app.use('/api/admin', admin);
   app.use('/api', api);
 
   // Serve the built website from the same port, so a phone on the same Wi-Fi needs only one address.

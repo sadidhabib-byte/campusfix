@@ -3,9 +3,10 @@
 // and an L3 miss goes to the Principal.
 import { prisma } from './db.js';
 import { httpError } from './errors.js';
+import { departmentStaffIds, notify, principalIds } from './notify.js';
 
 const HOUR = 3600 * 1000;
-const OPEN = ['SUBMITTED', 'FORWARDED', 'ASSIGNED', 'IN_PROGRESS'];
+export const OPEN = ['SUBMITTED', 'FORWARDED', 'ASSIGNED', 'IN_PROGRESS'];
 
 let slaCache = null;
 async function slaHours(priority) {
@@ -25,6 +26,7 @@ export const ISSUE_INCLUDE = {
   classroom: { select: { name: true, classTeacherId: true, section: { select: { coordinatorId: true } } } },
   images: { select: { url: true, isProof: true }, orderBy: { id: 'asc' } },
   events: { include: { actor: { select: { name: true } } }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
+  upvotes: { select: { userId: true } },
 };
 
 export function allowedActions(issue, user) {
@@ -58,6 +60,8 @@ export function serialize(issue, user) {
     suggestedDepartmentId: issue.category?.departmentId ?? null,
     department: issue.department?.name ?? null,
     reporter: issue.reporter?.name,
+    supporters: issue.upvotes?.length ?? 0,
+    supportedByMe: issue.upvotes?.some((u) => u.userId === user.id) ?? false,
     mine: issue.reporterId === user.id,
     escalations: issue.escalationCount,
     levelEnteredAt: issue.levelEnteredAt,
@@ -124,6 +128,7 @@ export async function createIssue(user, { title, description, locationId, catego
     });
     return tx.issue.update({ where: { id: issue.id }, data: { code: `CF-${String(issue.id).padStart(4, '0')}` } });
   });
+  await notify([created.currentAssigneeId], created.id, `New issue ${created.code} in your queue: ${created.title}`, now);
   return load(created.code);
 }
 
@@ -144,6 +149,8 @@ export async function forward(code, user, { priority, note } = {}, now = new Dat
       events: { create: events },
     },
   });
+  await notify([issue.reporterId], issue.id, `${code} was verified by your class teacher and sent to the coordinator`, now);
+  await notify([issue.classroom.section.coordinatorId], issue.id, `New issue ${code} in your queue: ${issue.title}`, now);
   return load(code);
 }
 
@@ -166,6 +173,9 @@ export async function assign(code, user, { departmentId }, now = new Date()) {
       },
     },
   });
+  const how = issue.currentLevel === 'PRINCIPAL' ? 'reassigned by the Principal' : 'assigned';
+  await notify([issue.reporterId], issue.id, `${code} was ${how} to ${department.name}`, now);
+  await notify(await departmentStaffIds(department.id), issue.id, `New job ${code} for ${department.name}: ${issue.title}`, now);
   return load(code);
 }
 
@@ -179,6 +189,7 @@ export async function start(code, user, now = new Date()) {
       events: { create: { type: 'STATUS_CHANGED', actorId: user.id, toLevel: 'L3_DEPARTMENT', createdAt: now } },
     },
   });
+  await notify([issue.reporterId], issue.id, `Work started on ${code}`, now);
   return load(code);
 }
 
@@ -193,6 +204,7 @@ export async function resolve(code, user, { note, proof } = {}, now = new Date()
       events: { create: { type: 'RESOLVED', actorId: user.id, note: note || (proof ? 'Proof photo attached' : null), createdAt: now } },
     },
   });
+  await notify([issue.reporterId], issue.id, `${code} is resolved${note ? `: ${note}` : ''}`, now);
   return load(code);
 }
 
@@ -207,6 +219,7 @@ export async function reject(code, user, { reason }, now = new Date()) {
       events: { create: { type: 'REJECTED', actorId: user.id, note: reason.trim(), createdAt: now } },
     },
   });
+  await notify([issue.reporterId], issue.id, `${code} was rejected: ${reason.trim()}`, now);
   return load(code);
 }
 
@@ -225,6 +238,7 @@ export async function escalateOverdue(now = new Date()) {
     let assignee = issue.currentAssigneeId;
     const events = [];
     const hours = await slaHours(issue.priority);
+    const missedLevel = level;
     while (dueAt && dueAt <= now) {
       const at = dueAt;
       let next;
@@ -257,6 +271,16 @@ export async function escalateOverdue(now = new Date()) {
         events: { create: events },
       },
     });
+    const at = events.at(-1).createdAt;
+    const missedBy = {
+      L1_CLASS_TEACHER: [issue.classroom.classTeacherId],
+      L2_COORDINATOR: [issue.classroom.section.coordinatorId],
+      L3_DEPARTMENT: await departmentStaffIds(issue.departmentId),
+    }[missedLevel] ?? [];
+    const newOwners = level === 'L3_DEPARTMENT' ? await departmentStaffIds(departmentId) : level === 'PRINCIPAL' ? await principalIds() : [assignee];
+    await notify(missedBy, issue.id, `You missed the ${hours} h deadline on ${issue.code}; it moved up a level`, at);
+    await notify(newOwners, issue.id, `${issue.code} was escalated to you: ${issue.title}`, at);
+    await notify([issue.reporterId], issue.id, `${issue.code} moved up a level after a missed deadline`, at);
     moved += 1;
   }
   return moved;

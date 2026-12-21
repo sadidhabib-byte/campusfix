@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { HOME_BY_ROLE, ROLE_LABELS } from '../auth/roles.js'
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '../demoAccounts.js'
+import { getServer, isNativeApp } from '../api.js'
 import { fieldClass } from '../components/ui.jsx'
 
 export default function Login() {
@@ -47,6 +48,11 @@ export default function Login() {
         <button disabled={busy} className="mt-6 w-full rounded-lg bg-brand py-2.5 font-semibold text-white hover:opacity-90 disabled:opacity-60">
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
+        {isNativeApp() && (
+          <p className="mt-4 text-center text-xs text-slate-500">
+            Server: {getServer()} · <Link to="/server" className="font-medium text-brand underline">Change</Link>
+          </p>
+        )}
       </form>
 
       <aside className="w-full max-w-sm rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm">
