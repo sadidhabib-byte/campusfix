@@ -3,6 +3,7 @@ import { createApp } from './app.js';
 import { config } from './config.js';
 import { escalateOverdue, sendReminders } from './workflow.js';
 import { backfillAnalysis } from './analysis.js';
+import { backupIfDue } from './backup.js';
 
 // Addresses a phone on the same Wi-Fi can use to reach this laptop
 const lanUrls = () =>
@@ -36,3 +37,16 @@ const tick = async () => {
 };
 tick();
 setInterval(tick, config.escalationIntervalMs);
+
+// Daily backup: checked at start-up and every hour, so a PC that is switched off at night still gets one each day
+const backup = async () => {
+  if (config.backupDir === 'off') return;
+  try {
+    const file = await backupIfDue();
+    if (file) console.log(`backup saved: ${file}`);
+  } catch (err) {
+    console.error('backup failed', err);
+  }
+};
+setTimeout(backup, 60 * 1000); // after start-up work, so it never slows the first page
+setInterval(backup, 60 * 60 * 1000);

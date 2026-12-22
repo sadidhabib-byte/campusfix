@@ -12,4 +12,8 @@ export const config = {
   demoMode: process.env.DEMO_MODE === '1',
   // Built website to serve on the same port (npm run build in frontend/); unset to serve the API only
   frontendDist: process.env.FRONTEND_DIST ?? fileURLToPath(new URL('../../frontend/dist', import.meta.url)),
+  // Daily database backups (backup.js): the folder, or "off"; a synced folder (Google Drive, OneDrive) keeps a copy
+  // off this PC. The newest BACKUP_KEEP backups are kept.
+  backupDir: process.env.BACKUP_DIR || fileURLToPath(new URL('../../backups', import.meta.url)),
+  backupKeep: Number(process.env.BACKUP_KEEP || 30),
 };

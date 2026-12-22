@@ -30,7 +30,8 @@ Demo script: log in as `s-7-b-1` and report "Ceiling fan in Class 7-B is sparkin
 
 Install [Node.js](https://nodejs.org) LTS, then double-click **`Start CampusFix.bat`**. It sets everything up on the
 first run, including its own PostgreSQL (no install or admin rights), and opens <http://localhost:4000>.
-`setup-ai.ps1` adds the AI model. Full guide for a school or presentation PC: [docs/SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md).
+`setup-ai.ps1` adds the AI model. For a school PC, `Install auto-start.bat` starts it at every log-in, and it backs
+itself up daily (`backups/`, restore with `restore-campusfix.ps1`). Full guide: [docs/SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md).
 
 ## Run it locally
 

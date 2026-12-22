@@ -24,3 +24,7 @@ CampusFix.apk
 # Local database (tools/local-db)
 tools/local-db/data/
 tools/local-db/postgres.log
+
+# Database backups and logs from a running install: real school data, never commit
+backups/
+logs/

@@ -69,12 +69,55 @@ Every demo account uses the password `campusfix123`. The login page lists them. 
 | `principal` | Principal |
 | `admin` | Admin: users, deadlines, moderation |
 
-## Before real use (not just a demo)
+## Set up the school PC (real use)
 
-- **Turn off demo mode:** in `backend\.env` set `DEMO_MODE=0`. This removes the yellow bar (+1 h / +24 h / Reset demo).
-- **Change passwords:** log in as `admin`, then use **Admin → Users → Reset password**, starting with `admin` itself.
-- **Real people:** add real staff and students in **Admin → Add user**, then deactivate the demo accounts.
-- **Backups:** everything is stored in `tools\local-db\data`. Stop CampusFix and copy that folder to back it up.
+CampusFix needs no server and no paid hosting: one ordinary Windows PC in the school runs it, and phones and other
+PCs on the school Wi-Fi use it through that PC. Any Windows 10 or 11 PC with 4 GB of RAM works (8 GB with the AI
+model); the office PC that is on all day is ideal. It costs nothing beyond that PC's electricity.
+
+Do steps 1–5 above first, then:
+
+1. **Turn off demo mode.** Open `backend\.env` in Notepad and change `DEMO_MODE=1` to `DEMO_MODE=0`. This removes the
+   yellow bar, whose **Reset demo** button would otherwise erase real reports.
+2. **Replace the demo accounts.** Start CampusFix, log in as `admin` (password `campusfix123`) and:
+   - **Admin → Users → Reset password** for `admin` first. Everyone can read the demo password on the login page and
+     in this file.
+   - **Admin → Add user** for the real teachers, coordinators, department staff, Principal and students.
+   - **Deactivate** every demo account you do not reuse.
+3. **Start it automatically.** Double-click **`Install auto-start.bat`**. From the next log-in, CampusFix starts by
+   itself with no window, and nobody has to remember to open it. It warns you if demo mode is still on or the PC
+   goes to sleep.
+   - Open it on that PC: double-click `Start CampusFix.bat` (it sees CampusFix is running and opens the browser).
+   - Stop it: `Stop CampusFix.bat`. Remove auto-start: run `install-autostart.ps1 -Remove`.
+   - What it did: the `logs` folder (one file per day, the last 14 kept).
+   - It starts when the Windows user **logs in**, so the PC must be switched on and logged in during school hours.
+4. **Never sleep.** *Settings → System → Power → Screen and sleep*: set "When plugged in, put my device to sleep
+   after" to **Never**. The screen may still turn off. A sleeping PC cannot answer phones.
+5. **Allow phones through the firewall**, as in [PHONE_DEMO.md](PHONE_DEMO.md) (needs an admin once).
+6. **Keep the PC's address fixed.** Phones and the Android app use the PC's address (for example
+   `http://192.168.1.20:4000`). If the router gives the PC a new one, those links break. Ask whoever set up the
+   router to **reserve an IP address** (a "DHCP reservation") for this PC; on most routers it takes a minute.
+   Then make a QR code of the address and stick it up in the classrooms.
+7. **Test from one phone** on the school Wi-Fi. If it cannot open the page although the PC can, the Wi-Fi blocks
+   devices from reaching each other ("client" or "AP isolation"); it must be turned off for the network the phones use.
+
+## Backups
+
+CampusFix saves a backup of all its data **once a day by itself** while it runs, into the `backups` folder, and keeps
+the last 30. Each backup is one small file (tens of KB to a few MB with photos).
+
+- **Copy them off the PC.** A backup on the same disk does not survive a broken PC or a theft. The easiest free way:
+  install Google Drive for desktop or OneDrive with the school's account, and point CampusFix at a folder in it by
+  adding a line to `backend\.env`, for example `BACKUP_DIR=C:\Users\Office\Google Drive\CampusFix backups`.
+  Use the full path. Otherwise, copy the `backups` folder to a USB stick once a week.
+- **Backup now:** double-click `Backup CampusFix now.bat` (for example before changing anything big).
+- **Restore:** run `powershell -ExecutionPolicy Bypass -File .\restore-campusfix.ps1`, pick a backup from the list
+  and type `YES`. It stops CampusFix, saves today's data as one more backup (so the restore can be undone), puts the
+  backup back, and tells you to start CampusFix again.
+- **Moving to a new PC:** set up CampusFix there (steps 1–3), close it, copy a backup file over and restore it.
+  Copy `backend\.env` too, or everyone has to log in again.
+- Backups contain the school's real data, including students' names and reports. Keep them in the school's own
+  accounts only. They are never added to git.
 - `backend\.env` holds the login secret, created at random on the first start. Keep it private.
 
 ## Troubleshooting
@@ -85,4 +128,7 @@ Every demo account uses the password `campusfix123`. The login page lists them. 
 | "The database did not start … port 5432" | Another PostgreSQL is installed on this PC. Stop its service, or set `PGPORT=5433` in the environment and change `5432` to `5433` in `backend\.env`. |
 | "CampusFix is already running" | It is open in another window. Use that one, or run `Stop CampusFix.bat` first. |
 | Changed demo data you want back | Click **Reset demo** in the yellow bar. |
-| Start the database from scratch | Stop CampusFix, delete `tools\local-db\data`, start again. **This deletes all issues.** |
+| Start the database from scratch | Stop CampusFix, delete `tools\local-db\data`, start again. **This deletes all issues** (restore a backup to get them back). |
+| Auto-start did not start it | Read the newest file in `logs`. Check that the PC is logged in; start it by hand with `Start CampusFix.bat`. |
+| Phones worked yesterday, not today | The PC's address changed: see step 6 of "Set up the school PC". |
+| No new backups | Read `logs\server-errors.log`. Check that the `BACKUP_DIR` folder exists and the drive is connected. |

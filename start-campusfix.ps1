@@ -1,7 +1,10 @@
 # Starts CampusFix on this Windows PC: database, AI service (if installed) and the website, then opens the browser.
 # Double-click "Start CampusFix.bat", or run:  powershell -ExecutionPolicy Bypass -File .\start-campusfix.ps1
 # The first run installs what it needs (internet required once). Close with Ctrl+C or by closing this window.
-param([switch]$NoBrowser)
+#   -NoBrowser    do not open the browser
+#   -Background   for auto-start (install-autostart.ps1): no browser, and everything is written to logs\ instead of
+#                 a window. Stop it with "Stop CampusFix.bat".
+param([switch]$NoBrowser, [switch]$Background)
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
@@ -9,6 +12,17 @@ $backend = Join-Path $root 'backend'
 $frontend = Join-Path $root 'frontend'
 $localDb = Join-Path $root 'tools\local-db'
 $ai = Join-Path $root 'ai-service'
+$logs = Join-Path $root 'logs'
+
+if ($Background) {
+  $NoBrowser = $true
+  New-Item -ItemType Directory -Force $logs | Out-Null
+  # One log per day; the last 14 days are kept
+  Get-ChildItem $logs -Filter 'campusfix-*.log' | Sort-Object Name -Descending | Select-Object -Skip 14 | Remove-Item -Force
+  Start-Transcript -Append -Path (Join-Path $logs ("campusfix-{0:yyyy-MM-dd}.log" -f (Get-Date))) | Out-Null
+  # At log-on the network and disks may still be starting
+  Start-Sleep -Seconds 20
+}
 
 function Write-Step($text) { Write-Host "-> $text" -ForegroundColor Cyan }
 function Invoke-Checked($what, [scriptblock]$command) {
@@ -103,7 +117,7 @@ try {
       $cached = Join-Path $hub 'models--sentence-transformers--all-MiniLM-L6-v2'
       if ($hasModel -and (Test-Path $cached)) { $env:HF_HUB_OFFLINE = '1' }
       Write-Step ($(if ($hasModel) { 'Starting the AI service (the model takes about 20 s to load)...' } else { 'Starting the AI service (moderation only, no model)...' }))
-      $aiProcess = Start-Process -FilePath $aiPython -WorkingDirectory $ai -WindowStyle Minimized -PassThru `
+      $aiProcess = Start-Process -FilePath $aiPython -WorkingDirectory $ai -WindowStyle $(if ($Background) { 'Hidden' } else { 'Minimized' }) -PassThru `
         -ArgumentList '-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', '8000'
     }
   } else {
@@ -112,7 +126,16 @@ try {
 
   # ---- API + website on port 4000 ----
   Write-Step 'Starting CampusFix...'
-  $backendProcess = Start-Process -FilePath 'node' -ArgumentList '--env-file=.env', 'src/index.js' -WorkingDirectory $backend -NoNewWindow -PassThru
+  $serverArgs = @{ FilePath = 'node'; ArgumentList = '--env-file=.env', 'src/index.js'; WorkingDirectory = $backend; PassThru = $true }
+  if ($Background) {
+    # A hidden window has no screen to print to, so the server's own messages go to files
+    $serverArgs.WindowStyle = 'Hidden'
+    $serverArgs.RedirectStandardOutput = Join-Path $logs 'server.log'
+    $serverArgs.RedirectStandardError = Join-Path $logs 'server-errors.log'
+  } else {
+    $serverArgs.NoNewWindow = $true
+  }
+  $backendProcess = Start-Process @serverArgs
   $ready = $false
   for ($i = 0; $i -lt 60 -and -not $backendProcess.HasExited; $i++) {
     try { Invoke-WebRequest 'http://localhost:4000/api/health' -UseBasicParsing -TimeoutSec 2 | Out-Null; $ready = $true; break } catch { Start-Sleep -Milliseconds 500 }
@@ -133,4 +156,5 @@ try {
   if ($backendProcess -and -not $backendProcess.HasExited) { Stop-Process -Id $backendProcess.Id -Force -ErrorAction SilentlyContinue }
   if ($aiProcess -and -not $aiProcess.HasExited) { Stop-Process -Id $aiProcess.Id -Force -ErrorAction SilentlyContinue }
   node (Join-Path $localDb 'db.mjs') stop
+  if ($Background) { Stop-Transcript | Out-Null }
 }
