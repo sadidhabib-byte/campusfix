@@ -20,3 +20,7 @@ Thumbs.db
 
 # Built Android app (tools/android/build-apk.ps1)
 CampusFix.apk
+
+# Local database (tools/local-db)
+tools/local-db/data/
+tools/local-db/postgres.log

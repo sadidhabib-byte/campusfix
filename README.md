@@ -26,6 +26,12 @@ Demo script: log in as `s-7-b-1` and report "Ceiling fan in Class 7-B is sparkin
 | [ai-service/](ai-service/) | Category, priority, duplicates, moderation | Python 3.12, FastAPI, sentence-transformers | 8000 |
 | [docs/](docs/) | [SRS](docs/SRS.md), [ERD](docs/ERD.md), [API contract](docs/openapi.yaml), slides | | |
 
+## Quick start on Windows
+
+Install [Node.js](https://nodejs.org) LTS, then double-click **`Start CampusFix.bat`**. It sets everything up on the
+first run, including its own PostgreSQL (no install or admin rights), and opens <http://localhost:4000>.
+`setup-ai.ps1` adds the AI model. Full guide for a school or presentation PC: [docs/SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md).
+
 ## Run it locally
 
 Prerequisites: Node 20+, Python 3.12, and PostgreSQL 17 running on port 5432.
