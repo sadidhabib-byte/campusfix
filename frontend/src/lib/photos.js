@@ -16,13 +16,32 @@ function loadImage(url) {
   })
 }
 
+const readAsDataUrl = (file) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = reject
+    reader.readAsDataURL(file)
+  })
+
+// Opens the photo through a blob: URL (fast, low memory); if the browser or a security policy refuses that,
+// through a data: URL instead
+async function openPhoto(file, url) {
+  try {
+    return await loadImage(url)
+  } catch {
+    return loadImage(await readAsDataUrl(file))
+  }
+}
+
 // Returns a data URL (data:image/jpeg;base64,...) ready to send to the API
 export async function preparePhoto(file) {
-  if (!file.type.startsWith('image/')) throw new Error('Only photos can be attached.')
+  // Some phones leave the type empty for camera photos; the browser decoding it is the real check
+  if (file.type && !file.type.startsWith('image/')) throw new Error('Only photos can be attached.')
   if (file.size > MAX_INPUT_BYTES) throw new Error('That photo is too large (over 30 MB).')
   const url = URL.createObjectURL(file)
   try {
-    const img = await loadImage(url).catch(() => {
+    const img = await openPhoto(file, url).catch(() => {
       throw new Error('This photo could not be opened. Try taking it again, or choose a JPG or PNG.')
     })
     const scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight))

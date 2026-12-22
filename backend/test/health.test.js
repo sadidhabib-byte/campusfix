@@ -20,3 +20,10 @@ test('API routes need a login', async () => {
   const res = await request(createApp()).get('/api/queue');
   assert.equal(res.status, 401);
 });
+
+test('the security policy lets the report form open camera photos (blob: images)', async () => {
+  const res = await request(createApp()).get('/api/health');
+  const imgSrc = res.headers['content-security-policy'].split(';').find((d) => d.trim().startsWith('img-src'));
+  assert.match(imgSrc, /blob:/);
+  assert.match(imgSrc, /data:/);
+});

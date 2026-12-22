@@ -13,7 +13,11 @@ export function createApp() {
   const app = express();
 
   // The pilot demo is served over plain http on the local network, so browsers must not upgrade requests to https
-  app.use(helmet({ contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } }, strictTransportSecurity: false }));
+  // blob: images: the report form opens a camera photo from the user's own device to shrink it before upload
+  app.use(helmet({
+    contentSecurityPolicy: { directives: { upgradeInsecureRequests: null, imgSrc: ["'self'", 'data:', 'blob:'] } },
+    strictTransportSecurity: false,
+  }));
   // Bearer-token auth, no cookies: any origin may call the API (the Android app runs from its own origin)
   app.use(cors({ origin: config.corsOrigin }));
   app.use(express.json({ limit: '25mb' })); // up to 3 photos of 5 MB each, sent as data URLs
