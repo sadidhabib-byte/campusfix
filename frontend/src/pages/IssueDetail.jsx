@@ -117,9 +117,23 @@ function SupportButton({ issue, onDone }) {
   )
 }
 
+// What the AI model suggested at report time, so staff can see when the reporter chose differently
+function AiNote({ issue }) {
+  const { category, priority, confidence } = issue.ai
+  const differs = (category && category !== issue.category) || (priority && priority !== issue.priority)
+  return (
+    <p className="text-sm text-slate-500">
+      AI suggested {category ?? 'no category'}
+      {priority && <> · {priority[0] + priority.slice(1).toLowerCase()}</>}
+      {confidence != null && <> ({Math.round(confidence * 100)}% sure)</>}
+      {differs && <span className="text-slate-400"> · the reporter chose differently</span>}
+    </p>
+  )
+}
+
 export default function IssueDetail() {
   const { code } = useParams()
-  const { version } = useAuth()
+  const { user, version } = useAuth()
   const { data, error, loading, reload } = useLoad(`/issues/${code}`, [version])
   const meta = useLoad('/meta')
 
@@ -152,6 +166,7 @@ export default function IssueDetail() {
           <SupportButton issue={issue} onDone={reload} />
           <span>Reported by {issue.reporter} · category {issue.category}</span>
         </div>
+        {issue.ai && user.role !== 'STUDENT' && <AiNote issue={issue} />}
         {meta.data && (
           <Actions
             key={`${issue.level}-${issue.status}`}

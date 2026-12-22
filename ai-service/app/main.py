@@ -2,9 +2,10 @@
 
   /classify  category + priority suggestion for a report (PB-08)
   /similar   how close a new report is to open issues, for duplicate detection (PB-09)
+  /moderate  spam and abuse flag for the admin to review (PB-15); rule-based, needs no model
 
-The model and the two classifiers load in the background at start-up; until then the endpoints answer 503
-and the API falls back to its keyword rules. The AI only suggests: people make every decision.
+The model and the two classifiers load in the background at start-up; until then /classify and /similar answer
+503 and the API falls back to its keyword rules. The AI only suggests: people make every decision.
 """
 
 import csv
@@ -15,6 +16,8 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
+
+from app import moderation
 
 MODEL_NAME = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
 # Set LOAD_MODEL=0 to start without the model (CI, or a machine that has not downloaded it yet).
@@ -77,6 +80,8 @@ def _best(clf, vector):
 
 class ClassifyIn(BaseModel):
     text: str = Field(min_length=1, max_length=4000)
+    # The API stores the embedding of each new issue, so duplicate checks can reuse it
+    with_embedding: bool = False
 
 
 @app.post("/classify")
@@ -84,12 +89,17 @@ def classify(body: ClassifyIn):
     vector = _ready().encode(body.text, normalize_embeddings=True)
     category, confidence = _best(_state["category"], vector)
     priority, priority_confidence = _best(_state["priority"], vector)
-    return {"category": category, "confidence": confidence, "priority": priority, "priority_confidence": priority_confidence}
+    result = {"category": category, "confidence": confidence, "priority": priority, "priority_confidence": priority_confidence}
+    if body.with_embedding:
+        result["embedding"] = [round(float(x), 6) for x in vector]
+    return result
 
 
 class Candidate(BaseModel):
     id: str
     text: str = Field(max_length=4000)
+    # Stored embedding of the candidate, if the API has one; otherwise its text is encoded here
+    vector: list[float] | None = None
 
 
 class SimilarIn(BaseModel):
@@ -103,9 +113,25 @@ def similar(body: SimilarIn):
     if not body.candidates:
         return {"matches": []}
     model = _ready()
+    import numpy as np  # installed with the model (requirements-ml.txt), not in the CI-only requirements
+
     query = model.encode(body.text, normalize_embeddings=True)
-    others = model.encode([c.text for c in body.candidates], normalize_embeddings=True)
-    scores = others @ query
-    matches = sorted(({"id": c.id, "score": round(float(s), 3)} for c, s in zip(body.candidates, scores)),
+    dim = len(query)
+    # Encode only the candidates without a usable stored vector
+    missing = [i for i, c in enumerate(body.candidates) if not c.vector or len(c.vector) != dim]
+    encoded = dict(zip(missing, model.encode([body.candidates[i].text for i in missing], normalize_embeddings=True))) if missing else {}
+    scores = [float(np.dot(encoded[i] if i in encoded else np.asarray(c.vector, dtype=np.float32), query))
+              for i, c in enumerate(body.candidates)]
+    matches = sorted(({"id": c.id, "score": round(s, 3)} for c, s in zip(body.candidates, scores)),
                      key=lambda m: -m["score"])
     return {"matches": matches}
+
+
+class ModerateIn(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)
+
+
+@app.post("/moderate")
+def moderate(body: ModerateIn):
+    """Flags likely spam or abuse for an admin to review. Works while the model is still loading."""
+    return moderation.check(body.text)

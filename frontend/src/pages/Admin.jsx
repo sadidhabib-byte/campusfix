@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { ROLE_LABELS } from '../auth/roles.js'
 import { api, useLoad } from '../api.js'
-import { Badge, Button, ErrorNote, Loading, PageTitle, fieldClass } from '../components/ui.jsx'
+import { Badge, Button, Empty, ErrorNote, Loading, PageTitle, fieldClass } from '../components/ui.jsx'
+import { formatTime } from '../lib/format.js'
 
-const TABS = ['Users', 'Add user', 'Deadlines']
+const TABS = ['Users', 'Add user', 'Deadlines', 'Moderation']
 
 function Users({ data, reload }) {
   const { user: me } = useAuth()
@@ -160,9 +161,71 @@ function Deadlines({ data, reload }) {
   )
 }
 
-const PANELS = { Users, 'Add user': AddUser, Deadlines }
+// PB-15: reports the AI check flagged. The AI only flags; the admin keeps or hides each one.
+function Moderation() {
+  const { data, error, loading, reload } = useLoad('/admin/moderation')
+  const [note, setNote] = useState(null)
+  const [actionError, setActionError] = useState(null)
 
-// PB-12: admin basics
+  const decide = async (flag, decision) => {
+    setActionError(null)
+    try {
+      await api(`/admin/moderation/${flag.id}`, { method: 'POST', body: { decision } })
+      setNote(decision === 'HIDDEN' ? `${flag.issue.code} is hidden and closed.` : `${flag.issue.code} stays visible.`)
+      reload()
+    } catch (err) {
+      setActionError(err)
+    }
+  }
+
+  if (loading) return <Loading />
+  if (error) return <ErrorNote error={error} />
+  return (
+    <div className="space-y-6">
+      {note && <p className="rounded-lg bg-brand-tint p-3 text-sm font-medium text-brand">{note}</p>}
+      {actionError && <ErrorNote error={actionError} />}
+      <section>
+        <h2 className="mb-3 font-semibold">Waiting for review ({data.pending.length})</h2>
+        {data.pending.length === 0 && <Empty>No flagged reports. The AI check flags spam and abuse here.</Empty>}
+        <ul className="space-y-3">
+          {data.pending.map((f) => (
+            <li key={f.id} className="rounded-xl border border-amber-300 bg-amber-50 p-4">
+              <p className="font-semibold"><span className="text-slate-400">{f.issue.code}</span> {f.issue.title}</p>
+              <p className="mt-1 text-sm text-slate-700">{f.issue.description}</p>
+              <p className="mt-2 text-xs text-amber-900">
+                {f.reason}{f.score != null && ` · score ${Math.round(f.score * 100)}%`} · reported by {f.issue.reporter} · {formatTime(f.createdAt)}
+              </p>
+              <div className="mt-3 flex gap-2">
+                <Button variant="secondary" onClick={() => decide(f, 'APPROVED')}>Keep it</Button>
+                <Button onClick={() => decide(f, 'HIDDEN')}>Hide report</Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+      {data.reviewed.length > 0 && (
+        <section>
+          <h2 className="mb-3 font-semibold">Recently reviewed</h2>
+          <ul className="space-y-2 text-sm">
+            {data.reviewed.map((f) => (
+              <li key={f.id} className="rounded-lg border border-slate-200 bg-white p-3">
+                <span className="text-slate-400">{f.issue.code}</span> {f.issue.title}{' '}
+                <Badge className={f.decision === 'HIDDEN' ? 'bg-slate-100 text-slate-600' : 'bg-brand-tint text-brand'}>
+                  {f.decision === 'HIDDEN' ? 'Hidden' : 'Kept'}
+                </Badge>
+                <span className="block text-xs text-slate-500">{f.reason} · {f.reviewer} · {formatTime(f.reviewedAt)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  )
+}
+
+const PANELS = { Users, 'Add user': AddUser, Deadlines, Moderation }
+
+// PB-12: admin basics, PB-15: moderation
 export default function Admin() {
   const [tab, setTab] = useState('Users')
   const { data, error, loading, reload } = useLoad('/admin/structure')
@@ -170,7 +233,7 @@ export default function Admin() {
 
   return (
     <>
-      <PageTitle title="Administration" sub="Accounts and deadline rules for the school." />
+      <PageTitle title="Administration" sub="Accounts, deadline rules and flagged reports for the school." />
       <div className="mb-5 flex flex-wrap gap-1">
         {TABS.map((t) => (
           <button key={t} onClick={() => setTab(t)} className={`rounded-md px-3 py-1.5 text-sm font-medium ${t === tab ? 'bg-brand-tint text-brand' : 'text-slate-600 hover:bg-slate-100'}`}>

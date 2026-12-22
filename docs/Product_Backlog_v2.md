@@ -127,12 +127,12 @@ As a student, I want to support an issue that affects me too. (Replaces CF-16.)
 - [ ] One per user, undo allowed
 - [ ] Count shown
 
-### PB-15 AI moderation flag · 3 pts · Sprint 4 · Tawsif Ahmed · Planned
+### PB-15 AI moderation flag · 3 pts · Sprint 4 · Tawsif Ahmed · Done
 
 As a admin, I want spam and abuse flagged for me to review. (Replaces CF-23, CF-28.)
 
-- [ ] AI flags only
-- [ ] Admin approves or hides
+- [x] AI flags only (rule-based check in the AI service, /moderate)
+- [x] Admin approves or hides (Admin → Moderation)
 
 ### PB-16 Rate the fix · 2 pts · Sprint 4 · Syed Ashfaq Shafin · Planned
 

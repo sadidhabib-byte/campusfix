@@ -90,7 +90,13 @@ api.post('/issues/similar', async (req, res) => {
     orderBy: { createdAt: 'desc' },
     take: 50,
   });
-  const ai = await callAi('/similar', { text, candidates: candidates.map((c) => ({ id: c.code, text: `${c.title} ${c.description}` })) });
+  // Stored embeddings save the AI service re-encoding every candidate; older issues without one send only their text
+  const ai = await callAi('/similar', {
+    text,
+    candidates: candidates.map((c) => ({
+      id: c.code, text: `${c.title} ${c.description}`, ...(c.embedding?.length ? { vector: c.embedding } : {}),
+    })),
+  });
   const scores = ai
     ? Object.fromEntries(ai.matches.map((m) => [m.id, m.score]))
     : Object.fromEntries(candidates.map((c) => [c.code, wordOverlap(text, `${c.title} ${c.description}`)]));
@@ -194,7 +200,8 @@ demo.post('/advance', async (req, res) => {
     });
   }
   const escalated = await wf.escalateOverdue();
-  res.json({ hours, escalated });
+  const reminders = await wf.sendReminders();
+  res.json({ hours, escalated, reminders });
 });
 
 demo.post('/reset', async (req, res) => {

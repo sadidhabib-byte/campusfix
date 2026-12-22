@@ -22,6 +22,7 @@ export const EVENT_LABEL = {
   RESOLVED: 'Resolved',
   REJECTED: 'Rejected',
   ESCALATED: 'Escalated',
+  REMINDER_SENT: 'Deadline reminder sent',
   PRIORITY_CHANGED: 'Priority changed',
 }
 

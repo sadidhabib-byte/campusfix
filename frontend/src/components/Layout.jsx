@@ -87,7 +87,7 @@ function DemoBar() {
     }
   }
   const advance = (hours) =>
-    run('/demo/advance', { hours }, (r) => `+${r.hours} h · ${r.escalated} issue(s) escalated`)
+    run('/demo/advance', { hours }, (r) => `+${r.hours} h · ${r.escalated} issue(s) escalated · ${r.reminders ?? 0} reminder(s) sent`)
 
   return (
     <div className="border-b border-amber-200 bg-amber-50 text-sm">
