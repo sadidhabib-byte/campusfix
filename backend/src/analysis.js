@@ -4,7 +4,7 @@
 //   ModerationFlag                            raised when the report looks like spam or abuse; an admin decides
 // Every step is optional: if the AI service is down, the issue is simply left for backfillAnalysis() to retry.
 import { prisma } from './db.js';
-import { callAi } from './ai.js';
+import { callAi, isBangla } from './ai.js';
 import { notify } from './notify.js';
 
 const PRIORITIES = ['URGENT', 'NORMAL', 'LOW'];
@@ -15,13 +15,15 @@ export async function analyzeIssue(issue) {
   const [cls, mod] = await Promise.all([callAi('/classify', { text, with_embedding: true }), callAi('/moderate', { text })]);
 
   if (cls) {
-    const category = cls.category ? await prisma.category.findUnique({ where: { name: cls.category } }) : null;
+    // The English-only model's category for a Bangla report is a guess: keep only the embedding, so staff are not misled
+    const guess = isBangla(text);
+    const category = !guess && cls.category ? await prisma.category.findUnique({ where: { name: cls.category } }) : null;
     await prisma.issue.update({
       where: { id: issue.id },
       data: {
         aiCategoryId: category?.id ?? null,
-        aiConfidence: typeof cls.confidence === 'number' ? cls.confidence : null,
-        aiPriority: PRIORITIES.includes(cls.priority) ? cls.priority : null,
+        aiConfidence: !guess && typeof cls.confidence === 'number' ? cls.confidence : null,
+        aiPriority: !guess && PRIORITIES.includes(cls.priority) ? cls.priority : null,
         embedding: Array.isArray(cls.embedding) ? cls.embedding : [],
       },
     });

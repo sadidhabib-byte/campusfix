@@ -52,3 +52,11 @@ Tip: open the same address on the laptop too. Report from the phone as a student
 - **University Wi-Fi:** many campus networks block devices from reaching each other. Use a phone hotspot or the
   laptop's Mobile Hotspot (Settings → Network → Mobile hotspot) and connect both devices to it.
 - **Check from the laptop:** `http://<the address>:4000/api/health` should show `"status":"ok"`.
+
+## English and Bangla
+
+Tap **বাংলা** in the header (or on the login page) to switch the whole app to Bangla; tap **English** to switch back.
+Each phone and browser remembers its own choice, and a phone set to Bangla starts in Bangla. Reports can be typed in
+either language. The AI model reads English only, so for a Bangla report the category comes from Bangla keywords
+and duplicates are found by shared words; the form says so.
+

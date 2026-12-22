@@ -3,7 +3,7 @@ import { prisma } from './db.js';
 import { requireAuth, requireRole } from './auth.js';
 import { httpError } from './errors.js';
 import { createSampleIssues } from './demo.js';
-import { DUPLICATE_THRESHOLD, callAi, wordOverlap } from './ai.js';
+import { DUPLICATE_THRESHOLD, callAi, isBangla, wordOverlap } from './ai.js';
 import * as wf from './workflow.js';
 
 export const api = Router();
@@ -69,9 +69,11 @@ api.post('/issues/:code/support', requireRole('STUDENT', 'TEACHER'), async (req,
   res.json(wf.serialize(updated, req.user));
 });
 
-// PB-08: category and priority from the AI model; { source: 'unavailable' } lets the form fall back to keywords
+// PB-08: category and priority from the AI model; { source: 'unavailable' } lets the form fall back to keywords,
+// and { source: 'language' } says the report is in Bangla, which the English-only model cannot read
 api.post('/ai/suggest', async (req, res) => {
   const text = `${req.body?.title ?? ''} ${req.body?.description ?? ''}`.trim();
+  if (isBangla(text)) return res.json({ source: 'language' });
   const result = text.split(/\s+/).length >= 2 ? await callAi('/classify', { text }) : null;
   res.json(result ? { source: 'ai', ...result } : { source: 'unavailable' });
 });
@@ -90,26 +92,34 @@ api.post('/issues/similar', async (req, res) => {
     orderBy: { createdAt: 'desc' },
     take: 50,
   });
-  // Stored embeddings save the AI service re-encoding every candidate; older issues without one send only their text
-  const ai = await callAi('/similar', {
-    text,
-    candidates: candidates.map((c) => ({
-      id: c.code, text: `${c.title} ${c.description}`, ...(c.embedding?.length ? { vector: c.embedding } : {}),
-    })),
-  });
-  const scores = ai
-    ? Object.fromEntries(ai.matches.map((m) => [m.id, m.score]))
-    : Object.fromEntries(candidates.map((c) => [c.code, wordOverlap(text, `${c.title} ${c.description}`)]));
-  const threshold = ai ? DUPLICATE_THRESHOLD : 0.5;
+  // Stored embeddings save the AI service re-encoding every candidate; older issues without one send only their text.
+  // Bangla reports (new or old) are compared by shared words, since the English-only model cannot tell them apart.
+  const bangla = isBangla(text);
+  const english = bangla ? [] : candidates.filter((c) => !isBangla(`${c.title} ${c.description}`));
+  const ai = english.length
+    ? await callAi('/similar', {
+      text,
+      candidates: english.map((c) => ({
+        id: c.code, text: `${c.title} ${c.description}`, ...(c.embedding?.length ? { vector: c.embedding } : {}),
+      })),
+    })
+    : null;
+  const aiScores = ai ? Object.fromEntries(ai.matches.map((m) => [m.id, m.score])) : {};
+  const scored = (c) => {
+    const other = `${c.title} ${c.description}`;
+    if (ai && c.code in aiScores) return { score: aiScores[c.code], passes: aiScores[c.code] >= DUPLICATE_THRESHOLD };
+    const score = wordOverlap(text, other);
+    return { score, passes: score >= 0.5 };
+  };
   const matches = candidates
-    .map((c) => ({ ...wf.serialize(c, req.user), score: scores[c.code] ?? 0 }))
-    .filter((m) => m.score >= threshold)
+    .map((c) => ({ ...wf.serialize(c, req.user), ...scored(c) }))
+    .filter((m) => m.passes)
     .sort((a, b) => b.score - a.score)
     .slice(0, 3)
     .map(({ code, title, status, level, priority, supporters, supportedByMe, score }) => ({
       code, title, status, level, priority, supporters, supportedByMe, score,
     }));
-  res.json({ source: ai ? 'ai' : 'keywords', matches });
+  res.json({ source: ai ? 'ai' : bangla ? 'language' : 'keywords', matches });
 });
 
 // PB-10: my notifications, newest first

@@ -164,3 +164,33 @@ test('the owner is reminded once at 75% of the deadline, and again at the next l
   assert.equal(await reminders(), 2);
   assert.ok((await as('coord-middle').get('/api/notifications')).body.items.some((n) => n.code === code && n.message.startsWith('Reminder')));
 });
+
+// The real model rates every Bangla report ~97% alike (the fake AI's 0.9 for everything plays that part here),
+// so Bangla reports must be compared by shared words and must not get an AI category
+test('Bangla reports skip the English-only AI for categories and duplicates', async () => {
+  const where = { locationId: meta.locations.find((l) => l.name === 'Class 7-B').id, categoryId: meta.categories.find((c) => c.name === 'Cleanliness').id, priority: 'NORMAL' };
+  const res = await report('s-7-b-1', `পানির কল ভেঙে গেছে ${stamp}`, { description: 'বাথরুমের পানির কল দিয়ে সারাদিন পানি পড়ছে' });
+  assert.equal(res.status, 201);
+  const row = await prisma.issue.findUnique({ where: { code: res.body.code } });
+  assert.equal(row.aiCategoryId, null, 'no AI category guess for Bangla');
+  assert.equal(row.aiPriority, null);
+  assert.equal(row.embedding.length, 384, 'embedding still stored, so the backfill does not retry it');
+
+  const suggest = await as('s-7-b-2').post('/api/ai/suggest', { title: 'ফ্যান ঘুরছে না', description: 'শ্রেণিকক্ষের ফ্যান বন্ধ' });
+  assert.equal(suggest.body.source, 'language');
+
+  calls.length = 0;
+  const unrelated = await as('s-7-b-2').post('/api/issues/similar', { title: 'ফ্যান ঘুরছে না', description: 'শ্রেণিকক্ষের ফ্যান বন্ধ', ...where });
+  assert.equal(unrelated.body.source, 'language');
+  assert.ok(!unrelated.body.matches.some((m) => m.code === res.body.code), 'a different Bangla problem is not a duplicate');
+  assert.ok(!calls.some((c) => c.path === '/similar'), 'Bangla text never goes to the AI duplicate check');
+
+  const same = await as('s-7-b-2').post('/api/issues/similar', { title: `পানির কল ভেঙে গেছে ${stamp}`, description: 'কল দিয়ে পানি পড়ছে', ...where });
+  assert.ok(same.body.matches.some((m) => m.code === res.body.code), 'the same Bangla problem is found by shared words');
+
+  // An English report is never matched to the Bangla one through the AI either
+  calls.length = 0;
+  await as('s-7-b-2').post('/api/issues/similar', { title: 'Tap is broken', description: 'Water keeps running', ...where });
+  const sent = calls.find((c) => c.path === '/similar');
+  assert.ok(!sent || !sent.body.candidates.some((c) => c.id === res.body.code));
+});
