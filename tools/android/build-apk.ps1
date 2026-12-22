@@ -27,6 +27,9 @@ Write-Host "Java: $env:JAVA_HOME"
 Write-Host "Android SDK: $env:ANDROID_HOME"
 
 Push-Location (Join-Path $root 'frontend')
+# npm, npx and Gradle print warnings on stderr (for example "Picked up JAVA_TOOL_OPTIONS"); with 'Stop' PowerShell
+# would treat those as failures, so from here on only the exit codes decide
+$ErrorActionPreference = 'Continue'
 try {
   npm run build | Out-Null
   if ($LASTEXITCODE -ne 0) { throw 'Website build failed' }
