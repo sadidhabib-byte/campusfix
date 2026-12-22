@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { CAN_REPORT, HAS_QUEUE, ROLE_LABELS, ROLES } from '../auth/roles.js'
@@ -18,13 +18,21 @@ const POLL_MS = 15000
 const ago = (at) => (Date.now() - Date.parse(at) < 60000 ? 'just now' : `${duration(Date.now() - Date.parse(at))} ago`)
 
 function Bell() {
-  const { version } = useAuth()
+  const { version, refresh } = useAuth()
   const [data, setData] = useState({ unread: 0, items: [] })
   const [open, setOpen] = useState(false)
+  const lastUnread = useRef(null)
 
+  // A new notification means something changed (e.g. a report sent from a phone): reload the page's data too
   const load = useCallback(() => {
-    api('/notifications').then(setData).catch(() => {})
-  }, [])
+    api('/notifications')
+      .then((d) => {
+        if (lastUnread.current !== null && d.unread > lastUnread.current) refresh()
+        lastUnread.current = d.unread
+        setData(d)
+      })
+      .catch(() => {})
+  }, [refresh])
   useEffect(() => {
     load()
     const t = setInterval(load, POLL_MS)

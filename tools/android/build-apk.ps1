@@ -3,7 +3,28 @@
 
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..')
-$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
+
+# Java: Android Studio's bundled JDK, wherever Android Studio is installed (found through its uninstall entry)
+$studioDirs = @('C:\Program Files\Android\Android Studio') + @(
+  Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+    Where-Object { $_.DisplayName -eq 'Android Studio' -and $_.UninstallString } |
+    ForEach-Object { Split-Path ($_.UninstallString.Trim('"')) -Parent })
+$jbr = $studioDirs | ForEach-Object { Join-Path $_ 'jbr' } | Where-Object { Test-Path (Join-Path $_ 'bin\java.exe') } | Select-Object -First 1
+if ($jbr) { $env:JAVA_HOME = $jbr }
+elseif (-not $env:JAVA_HOME) { throw 'Android Studio was not found. Install it from https://developer.android.com/studio and run this again.' }
+
+# Android SDK: ANDROID_HOME, or where Android Studio puts it by default
+if (-not $env:ANDROID_HOME) { $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
+if (-not (Test-Path (Join-Path $env:ANDROID_HOME 'platforms'))) {
+  throw "No Android SDK at $env:ANDROID_HOME. Open Android Studio once and let it install the SDK, then run this again."
+}
+if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
+  $nodeDir = Join-Path $env:ProgramFiles 'nodejs'
+  if (Test-Path (Join-Path $nodeDir 'node.exe')) { $env:Path = "$nodeDir;$env:Path" }
+  else { throw 'Node.js is not installed. Install the LTS version from https://nodejs.org, then run this again.' }
+}
+Write-Host "Java: $env:JAVA_HOME"
+Write-Host "Android SDK: $env:ANDROID_HOME"
 
 Push-Location (Join-Path $root 'frontend')
 try {

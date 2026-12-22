@@ -4,15 +4,33 @@ import { useAuth } from '../auth/AuthContext.jsx'
 import { api, useLoad } from '../api.js'
 import { EVENT_LABEL, formatTime, isOpen } from '../lib/format.js'
 import { Badge, Button, ErrorNote, LevelBadge, Loading, PriorityBadge, StatusBadge, TimeLeft, fieldClass } from '../components/ui.jsx'
+import PhotoPicker from '../components/PhotoPicker.jsx'
 
 const DOT = { ESCALATED: 'bg-escalated', RESOLVED: 'bg-brand', REJECTED: 'bg-slate-400', CREATED: 'bg-ink' }
 
-const readFile = (file) =>
-  new Promise((resolve) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(reader.result)
-    reader.readAsDataURL(file)
-  })
+// Thumbnails that open full size, so staff on a computer can see the problem clearly
+function Photos({ title, photos }) {
+  const [open, setOpen] = useState(null)
+  if (!photos.length) return null
+  return (
+    <section>
+      <h2 className="mb-2 text-sm font-semibold text-slate-600">{title}</h2>
+      <div className="flex flex-wrap gap-3">
+        {photos.map((src, i) => (
+          <button key={i} type="button" onClick={() => setOpen(src)} aria-label={`${title}: open photo ${i + 1}`} className="rounded-xl ring-brand hover:ring-2">
+            <img src={src} alt={`${title} ${i + 1}`} className="h-32 w-32 rounded-xl object-cover sm:h-40 sm:w-40" />
+          </button>
+        ))}
+      </div>
+      {open && (
+        <div role="dialog" aria-label="Photo" onClick={() => setOpen(null)} className="fixed inset-0 z-30 flex items-center justify-center bg-black/80 p-4">
+          <img src={open} alt="Full size" className="max-h-full max-w-full rounded-lg object-contain" />
+          <button type="button" onClick={() => setOpen(null)} className="absolute right-4 top-4 rounded-full bg-white px-3 py-1 text-sm font-semibold">Close</button>
+        </div>
+      )}
+    </section>
+  )
+}
 
 // The buttons the API says this user may use at the issue's current stage (FR-06, FR-08)
 function Actions({ issue, departments, onDone }) {
@@ -80,13 +98,17 @@ function Actions({ issue, departments, onDone }) {
         {can('resolve') && (
           <>
             <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="What was done? (optional)" className={fieldClass} />
-            <div className="flex flex-wrap items-center gap-3">
-              <label className="cursor-pointer rounded-lg border border-dashed border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50">
-                {proof ? 'Proof photo added ✓' : '+ Proof photo (optional)'}
-                <input type="file" accept="image/jpeg,image/png" onChange={async (e) => e.target.files[0] && setProof(await readFile(e.target.files[0]))} className="sr-only" />
-              </label>
-              <Button disabled={busy} onClick={() => run('resolve', { note: note.trim() || undefined, proof })}>Mark resolved</Button>
-            </div>
+            <p className="text-sm text-slate-600">Proof photo of the fix (optional): the reporter sees it.</p>
+            {proof && (
+              <div className="relative w-fit">
+                <img src={proof} alt="Proof of the fix" className="h-24 w-24 rounded-lg object-cover" />
+                <button type="button" onClick={() => setProof(null)} aria-label="Remove proof photo" className="absolute -right-2 -top-2 h-7 w-7 rounded-full bg-slate-800 text-sm text-white">×</button>
+              </div>
+            )}
+            <PhotoPicker count={proof ? 1 : 0} max={1} label="proof photo" onAdd={([p]) => setProof(p)} onError={setError} />
+            <Button disabled={busy} onClick={() => run('resolve', { note: note.trim() || undefined, proof: proof || undefined })} className="w-full sm:w-auto">
+              Mark resolved
+            </Button>
           </>
         )}
         {error && <ErrorNote error={error} />}
@@ -157,11 +179,8 @@ export default function IssueDetail() {
           </div>
         </div>
         <p className="rounded-2xl border border-slate-200 bg-white p-5 text-slate-700">{issue.description}</p>
-        {issue.photos.length > 0 && (
-          <div className="flex flex-wrap gap-3">
-            {issue.photos.map((src, i) => <img key={i} src={src} alt={`Photo ${i + 1}`} className="h-32 w-32 rounded-xl object-cover" />)}
-          </div>
-        )}
+        <Photos title="Photos from the reporter" photos={issue.photos} />
+        <Photos title="Proof of fix" photos={issue.proofPhotos ?? []} />
         <div className="flex flex-wrap items-center gap-3 text-sm text-slate-500">
           <SupportButton issue={issue} onDone={reload} />
           <span>Reported by {issue.reporter} · category {issue.category}</span>

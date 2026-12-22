@@ -62,6 +62,7 @@ export function IssueRow({ issue, children }) {
           <StatusBadge status={issue.status} />
           <LevelBadge level={issue.level} />
           {issue.escalations > 0 && <Badge className="bg-amber-50 text-escalated">Escalated ×{issue.escalations}</Badge>}
+          {issue.photos?.length > 0 && <Badge className="bg-slate-100 text-slate-600">📷 {issue.photos.length}</Badge>}
           <TimeLeft issue={issue} />
         </div>
       </div>

@@ -93,7 +93,8 @@ export function serialize(issue, user) {
     dueAt: issue.dueAt,
     createdAt: issue.createdAt,
     resolvedAt: issue.resolvedAt,
-    photos: issue.images?.map((i) => i.url) ?? [],
+    photos: issue.images?.filter((i) => !i.isProof).map((i) => i.url) ?? [],
+    proofPhotos: issue.images?.filter((i) => i.isProof).map((i) => i.url) ?? [], // added by L3 when resolving
     events: issue.events?.map((e) => ({
       type: e.type, at: e.createdAt, actor: e.actor?.name ?? 'System', note: e.note, fromLevel: e.fromLevel, toLevel: e.toLevel,
     })) ?? [],
@@ -107,6 +108,16 @@ async function load(code) {
   return issue;
 }
 
+// Photos arrive as data URLs (the app shrinks them to about 200-400 KB). Only real images are stored, so nothing
+// else can end up in an <img src> on another person's screen.
+const MAX_PHOTO_CHARS = 8 * 1024 * 1024;
+function checkPhoto(photo) {
+  if (typeof photo !== 'string' || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo)) {
+    throw httpError(400, 'Photos must be JPG, PNG or WebP images.');
+  }
+  if (photo.length > MAX_PHOTO_CHARS) throw httpError(400, 'A photo is too large. Please take it again.');
+}
+
 function need(issue, user, action) {
   if (!allowedActions(issue, user).includes(action)) throw httpError(409, 'This action is not allowed at the issue’s current stage.');
 }
@@ -115,7 +126,8 @@ function need(issue, user, action) {
 export async function createIssue(user, { title, description, locationId, categoryId, priority = 'NORMAL', photos = [] }, now = new Date()) {
   if (!title?.trim() || !description?.trim()) throw httpError(400, 'Title and description are required.');
   if (!['URGENT', 'NORMAL', 'LOW'].includes(priority)) throw httpError(400, 'Unknown priority.');
-  if (photos.length > 3) throw httpError(400, 'You can attach up to 3 photos.');
+  if (!Array.isArray(photos) || photos.length > 3) throw httpError(400, 'You can attach up to 3 photos.');
+  photos.forEach(checkPhoto);
   const me = await prisma.user.findUnique({
     where: { id: user.id },
     include: { classroom: { include: { section: true } }, teaches: { include: { section: true } } },
@@ -224,6 +236,7 @@ export async function start(code, user, now = new Date()) {
 export async function resolve(code, user, { note, proof } = {}, now = new Date()) {
   const issue = await load(code);
   need(issue, user, 'resolve');
+  if (proof) checkPhoto(proof);
   await prisma.issue.update({
     where: { code },
     data: {

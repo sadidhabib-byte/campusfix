@@ -14,6 +14,13 @@ it does is saved on the laptop.
 3. Open **CampusFix**. The first time it asks for the **server address**: type the address the laptop printed,
    e.g. `192.168.68.111:4000`. It is remembered; tap **Change** under the Sign in button when the network changes.
 
+## Photos from the phone
+
+On a phone, the report form has **📷 Take photo** (opens the camera) and **🖼️ Choose photo** (gallery). The
+department's **Mark resolved** form has the same buttons for a proof photo. The first time, the Android app asks
+for camera permission: allow it. Photos are shrunk on the phone to about 300 KB before upload, and appear at once
+on the laptop (tap or click a photo to see it full size). A page refreshes by itself when a new notification arrives.
+
 ## One-time: allow port 4000 through Windows Firewall
 
 1. Click Start, type **PowerShell**, right-click **Windows PowerShell** → **Run as administrator** → **Yes**.

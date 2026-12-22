@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { api, getToken, setToken } from '../api.js'
 
 const AuthContext = createContext(null)
@@ -34,7 +34,7 @@ export function AuthProvider({ children }) {
     setUser(null)
   }
 
-  const refresh = () => setVersion((v) => v + 1)
+  const refresh = useCallback(() => setVersion((v) => v + 1), [])
 
   if (checking) return null
   return <AuthContext.Provider value={{ user, login, logout, version, refresh }}>{children}</AuthContext.Provider>

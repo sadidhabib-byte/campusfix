@@ -4,17 +4,10 @@ import { useAuth } from '../auth/AuthContext.jsx'
 import { api, useDebounced, useLoad } from '../api.js'
 import { suggest } from '../lib/aiStandin.js'
 import { Button, ErrorNote, Loading, PageTitle, PriorityBadge, fieldClass } from '../components/ui.jsx'
+import PhotoPicker from '../components/PhotoPicker.jsx'
 
 const MAX_PHOTOS = 3
-const MAX_BYTES = 5 * 1024 * 1024
 const enoughText = (text) => text.trim().split(/\s+/).length >= 2
-
-const readPhoto = (file) =>
-  new Promise((resolve) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(reader.result)
-    reader.readAsDataURL(file)
-  })
 
 // PB-08: category and priority from the AI model, or from keyword rules when the AI service is unavailable
 function useSuggestion(text) {
@@ -78,16 +71,6 @@ function ReportForm({ locations, categories, deadlines }) {
 
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
 
-  const addPhotos = async (e) => {
-    const files = [...e.target.files]
-    e.target.value = ''
-    const bad = files.find((f) => !['image/jpeg', 'image/png'].includes(f.type) || f.size > MAX_BYTES)
-    if (bad) return setError(new Error('Photos must be JPG or PNG, up to 5 MB each.'))
-    if (photos.length + files.length > MAX_PHOTOS) return setError(new Error('You can attach up to 3 photos.'))
-    setError(null)
-    setPhotos([...photos, ...(await Promise.all(files.map(readPhoto)))])
-  }
-
   const submit = async (e) => {
     e.preventDefault()
     setBusy(true)
@@ -132,31 +115,29 @@ function ReportForm({ locations, categories, deadlines }) {
             <label className="text-sm font-medium" htmlFor="description">Description *</label>
             <textarea id="description" value={form.description} onChange={set('description')} rows={4} maxLength={2000} className={`mt-1 ${fieldClass}`} placeholder="What is wrong, and since when?" />
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="text-sm font-medium" htmlFor="location">Room or place</label>
-              <select id="location" value={locationId} onChange={set('locationId')} className={`mt-1 ${fieldClass}`}>
-                {locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-              </select>
-            </div>
-            <div>
-              <span className="text-sm font-medium">Photos (up to 3)</span>
-              <label className="mt-1 flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-slate-300 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50">
-                + Add photo
-                <input type="file" accept="image/jpeg,image/png" multiple onChange={addPhotos} className="sr-only" disabled={photos.length >= MAX_PHOTOS} />
-              </label>
+          <div>
+            <label className="text-sm font-medium" htmlFor="location">Room or place</label>
+            <select id="location" value={locationId} onChange={set('locationId')} className={`mt-1 ${fieldClass}`}>
+              {locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <span className="text-sm font-medium">Photos of the problem ({photos.length}/{MAX_PHOTOS})</span>
+            <p className="text-xs text-slate-500">A photo helps the department see what to fix.</p>
+            {photos.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {photos.map((src, i) => (
+                  <div key={i} className="relative">
+                    <img src={src} alt={`Photo ${i + 1}`} className="h-24 w-24 rounded-lg object-cover" />
+                    <button type="button" onClick={() => setPhotos(photos.filter((_, j) => j !== i))} aria-label={`Remove photo ${i + 1}`} className="absolute -right-2 -top-2 h-7 w-7 rounded-full bg-slate-800 text-sm text-white">×</button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="mt-2">
+              <PhotoPicker count={photos.length} max={MAX_PHOTOS} onAdd={(added) => setPhotos([...photos, ...added])} onError={setError} />
             </div>
           </div>
-          {photos.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {photos.map((src, i) => (
-                <div key={i} className="relative">
-                  <img src={src} alt={`Photo ${i + 1}`} className="h-20 w-20 rounded-lg object-cover" />
-                  <button type="button" onClick={() => setPhotos(photos.filter((_, j) => j !== i))} aria-label="Remove photo" className="absolute -right-1 -top-1 rounded-full bg-slate-800 px-1.5 text-xs text-white">×</button>
-                </div>
-              ))}
-            </div>
-          )}
 
           <div className="rounded-xl bg-brand-tint/60 p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-brand">{source}</p>
