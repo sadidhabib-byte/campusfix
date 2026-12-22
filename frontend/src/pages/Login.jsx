@@ -36,7 +36,8 @@ export default function Login() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-10 lg:flex-row lg:items-start lg:pt-24">
-      <form onSubmit={submit} className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <form onSubmit={submit} className="w-full max-w-sm overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="school-stripe -mx-6 -mt-6 mb-5" />
         <div className="flex items-start justify-between gap-3">
           <h1 className="text-2xl font-bold text-brand">CampusFix</h1>
           <LangSwitch />
@@ -51,7 +52,7 @@ export default function Login() {
 
         {error && <p role="alert" className="mt-3 text-sm font-medium text-red-600">{message(error)}</p>}
 
-        <button disabled={busy} className="mt-6 w-full rounded-lg bg-brand py-2.5 font-semibold text-white hover:opacity-90 disabled:opacity-60">
+        <button disabled={busy} className="mt-6 w-full rounded-lg bg-brand py-2.5 font-semibold text-white hover:bg-brand-dark disabled:opacity-60">
           {busy ? t('Signing in…') : t('Sign in')}
         </button>
         {isNativeApp() && (

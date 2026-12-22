@@ -32,7 +32,8 @@ export default function ServerSetup() {
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-10">
-      <form onSubmit={connect} className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <form onSubmit={connect} className="w-full max-w-sm overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="school-stripe -mx-6 -mt-6 mb-5" />
         <div className="flex items-start justify-between gap-3">
           <h1 className="text-2xl font-bold text-brand">CampusFix</h1>
           <LangSwitch />
@@ -53,7 +54,7 @@ export default function ServerSetup() {
           {t('The laptop prints this address when the server starts (“on this Wi-Fi: …”). Phone and laptop must be on the same Wi-Fi.')}
         </p>
         {error && <p role="alert" className="mt-3 text-sm font-medium text-red-600">{error}</p>}
-        <button disabled={busy || !input.trim()} className="mt-6 w-full rounded-lg bg-brand py-2.5 font-semibold text-white hover:opacity-90 disabled:opacity-60">
+        <button disabled={busy || !input.trim()} className="mt-6 w-full rounded-lg bg-brand py-2.5 font-semibold text-white hover:bg-brand-dark disabled:opacity-60">
           {busy ? t('Connecting…') : t('Connect')}
         </button>
       </form>

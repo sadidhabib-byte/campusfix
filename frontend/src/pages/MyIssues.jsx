@@ -12,7 +12,7 @@ export default function MyIssues() {
   return (
     <>
       <PageTitle title={t('My issues')} sub={data ? t('{n} reported · newest first', { n: data.length }) : null}>
-        <Link to="/report" className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90">{t('+ New issue')}</Link>
+        <Link to="/report" className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">{t('+ New issue')}</Link>
       </PageTitle>
       {loading && <Loading />}
       {error && <ErrorNote error={error} />}

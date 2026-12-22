@@ -85,7 +85,7 @@ export function IssueRow({ issue, children }) {
 export const Button = ({ variant = 'primary', className = '', ...props }) => (
   <button
     className={`rounded-lg px-3 py-1.5 text-sm font-semibold disabled:opacity-40 ${
-      variant === 'primary' ? 'bg-brand text-white hover:opacity-90' : 'border border-slate-300 bg-white hover:bg-slate-100'
+      variant === 'primary' ? 'bg-brand text-white hover:bg-brand-dark' : 'border border-slate-300 bg-white hover:bg-slate-100'
     } ${className}`}
     {...props}
   />

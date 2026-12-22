@@ -128,6 +128,7 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen">
+      <div className="school-stripe" />
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <Link to="/" className="text-lg font-bold text-brand">CampusFix</Link>

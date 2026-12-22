@@ -27,7 +27,7 @@ export default function Queue() {
         <ul className="space-y-3">
           {data.map((i) => (
             <IssueRow key={i.code} issue={i}>
-              <Link to={`/issues/${i.code}`} className="rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-white hover:opacity-90">{t('Open')}</Link>
+              <Link to={`/issues/${i.code}`} className="rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-dark">{t('Open')}</Link>
             </IssueRow>
           ))}
         </ul>
