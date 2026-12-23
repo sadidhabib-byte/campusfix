@@ -144,7 +144,9 @@ try {
 
   Write-Host ''
   Write-Host 'CampusFix is running:  http://localhost:4000' -ForegroundColor Green
-  Write-Host 'Demo accounts are listed on the login page. Every demo password is campusfix123.'
+  if (Select-String -Path (Join-Path $backend '.env') -Pattern '^DEMO_MODE=1' -Quiet) {
+    Write-Host 'Demo accounts are listed on the login page. Every demo password is campusfix123.'
+  }
   Write-Host 'Phones on the same Wi-Fi can use the "on this Wi-Fi" address above (see docs\PHONE_DEMO.md).'
   Write-Host 'Keep this window open while CampusFix is in use. Press Ctrl+C to stop.' -ForegroundColor Yellow
   Write-Host ''

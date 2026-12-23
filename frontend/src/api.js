@@ -87,3 +87,14 @@ export function useDebounced(value, ms = 500) {
   }, [value, ms])
   return settled
 }
+
+// Whether the server runs with DEMO_MODE=1: the demo accounts and demo controls are shown only then
+export function useDemoMode() {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    api('/health')
+      .then((d) => setOn(Boolean(d.demoMode)))
+      .catch(() => {})
+  }, [])
+  return on
+}

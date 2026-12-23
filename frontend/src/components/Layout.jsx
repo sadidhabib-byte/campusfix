@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { CAN_REPORT, HAS_QUEUE, ROLE_LABELS, ROLES } from '../auth/roles.js'
-import { api } from '../api.js'
+import { api, useDemoMode } from '../api.js'
 import { ago } from '../lib/format.js'
 import { LangSwitch, useT } from '../i18n/index.jsx'
 import { message, name } from '../i18n/server.js'
@@ -125,6 +125,7 @@ export default function Layout() {
   const { t } = useT()
   const { user, logout } = useAuth()
   const links = NAV.filter((n) => n.roles.includes(user.role))
+  const demoMode = useDemoMode()
 
   return (
     <div className="min-h-screen">
@@ -161,7 +162,7 @@ export default function Layout() {
           </div>
         </div>
       </header>
-      <DemoBar />
+      {demoMode && <DemoBar />}
       <main className="mx-auto max-w-6xl px-4 py-6">
         <Outlet />
       </main>

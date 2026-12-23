@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { HOME_BY_ROLE, ROLE_LABELS } from '../auth/roles.js'
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '../demoAccounts.js'
-import { getServer, isNativeApp } from '../api.js'
+import { getServer, isNativeApp, useDemoMode } from '../api.js'
 import { fieldClass } from '../components/ui.jsx'
 import { LangSwitch, useT } from '../i18n/index.jsx'
 import { message } from '../i18n/server.js'
@@ -16,6 +16,7 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
+  const demoMode = useDemoMode()
 
   if (user) return <Navigate to={HOME_BY_ROLE[user.role]} replace />
 
@@ -63,6 +64,7 @@ export default function Login() {
         )}
       </form>
 
+      {demoMode && (
       <aside className="w-full max-w-sm rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm">
         <h2 className="font-semibold text-amber-900">{t('Pilot demo accounts')}</h2>
         <p className="mt-1 text-amber-800">
@@ -79,6 +81,7 @@ export default function Login() {
           ))}
         </ul>
       </aside>
+      )}
     </div>
   )
 }
