@@ -131,7 +131,10 @@ export default function Layout() {
       <div className="school-stripe" />
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <Link to="/" className="text-lg font-bold text-brand">CampusFix</Link>
+          <Link to="/" className="flex items-center gap-2 text-lg font-bold text-brand">
+            <img src={`${import.meta.env.BASE_URL}school-seal.png`} alt="" className="h-9 w-9" />
+            CampusFix
+          </Link>
           <nav className="flex flex-wrap gap-1">
             {links.map((l) => (
               <NavLink

@@ -39,9 +39,10 @@ export default function Login() {
       <form onSubmit={submit} className="w-full max-w-sm overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="school-stripe -mx-6 -mt-6 mb-5" />
         <div className="flex items-start justify-between gap-3">
-          <h1 className="text-2xl font-bold text-brand">CampusFix</h1>
+          <img src={`${import.meta.env.BASE_URL}school-logo.png`} alt="Al-Sharif International School" className="h-16 w-auto" />
           <LangSwitch />
         </div>
+        <h1 className="mt-4 text-2xl font-bold text-brand">CampusFix</h1>
         <p className="mt-1 text-sm text-slate-500">{t('Al Sharif International School · Mirpur 10')}</p>
 
         <label className="mt-6 block text-sm font-medium" htmlFor="loginId">{t('Student or staff ID')}</label>
