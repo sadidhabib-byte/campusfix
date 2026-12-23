@@ -63,9 +63,9 @@ The seed creates demo accounts for the school structure. Every one uses the pass
 
 | Login ID | Role |
 | --- | --- |
-| `s-7-b-1`, `s-7-b-2` … | Students (two per class: 3-A, 4-A, 6-A, 7-B, 9-A, 10-A) |
+| `s-7-b-1`, `s-7-b-2` … | Students (two per class: 5-A, 6-A, 7-B, 8-A, 9-A, 10-A) |
 | `teacher-7-b` … | Class Teacher (L1) of that class |
-| `coord-junior`, `coord-middle`, `coord-senior` | Section Coordinators (L2) |
+| `coord-primary`, `coord-middle`, `coord-senior` | Section Coordinators (L2) |
 | `head-maint`, `staff-maint`, `head-it`, `staff-it`, `head-admin`, `staff-admin` | Departments (L3) |
 | `principal`, `admin` | Oversight and administration |
 

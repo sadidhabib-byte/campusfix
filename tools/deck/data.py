@@ -179,7 +179,7 @@ FIX_AC = ["QA (Kanon) triages the bug list on day 1", "Hierarchy changes from th
 USER_TYPES = [
     ("Student", 12, "Reports problems in class or on campus", "Report with photo · track status · upvote · notifications"),
     ("Class Teacher", 6, "L1: one per classroom, also reports", "Verify, forward or reject their class's issues"),
-    ("Section Coordinator", 3, "L2: one per section (Junior, Middle, Senior)", "Assign verified issues to a department"),
+    ("Section Coordinator", 3, "L2: one per section (Primary, Middle, Senior)", "Assign verified issues to a department"),
     ("Department staff", 6, "L3: Maintenance, IT, Admin & Accounts (head + staff)", "Start work, resolve with proof photo"),
     ("Principal", 1, "Oversight of the whole school", "Receives escalations, reassigns, sees overdue issues"),
     ("Admin", 1, "Runs the system for the school", "Users, structure, deadlines, moderation, analytics"),

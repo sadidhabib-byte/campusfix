@@ -28,7 +28,7 @@ const NAMES = {
   'Washroom (Ground Floor)': 'ওয়াশরুম (নিচতলা)',
   'Main Building': 'মূল ভবন',
   // Sections
-  Junior: 'জুনিয়র',
+  Primary: 'প্রাথমিক',
   Middle: 'মিডল',
   Senior: 'সিনিয়র',
   // Who owns a level (oversight table) and the system's own name in the timeline
@@ -49,7 +49,7 @@ const NAME_PATTERNS = [
   [/^\d+-[A-Z]$/, (m) => num(m[0])],
   [/^Class Teacher (\S+)$/, (m) => `শ্রেণি শিক্ষক, ${num(m[1])}`],
   [/^Student (\d+), Class (\S+)$/, (m) => `শিক্ষার্থী ${num(m[1])}, শ্রেণি ${num(m[2])}`],
-  [/^(Junior|Middle|Senior) Section Coordinator$/, (m) => `${NAMES[m[1]]} সেকশন সমন্বয়ক`],
+  [/^(Primary|Middle|Senior) Section Coordinator$/, (m) => `${NAMES[m[1]]} সেকশন সমন্বয়ক`],
   [new RegExp(`^Head of ${DEPTS}$`), (m) => `${NAMES[m[1]]} বিভাগের প্রধান`],
   [new RegExp(`^${DEPTS} Staff$`), (m) => `${NAMES[m[1]]} বিভাগের কর্মী`],
 ]

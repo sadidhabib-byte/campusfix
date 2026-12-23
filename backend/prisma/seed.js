@@ -57,10 +57,11 @@ async function main() {
     });
   }
 
-  // L2 sections with coordinators, L1 classrooms with class teachers, and students
+  // L2 sections with coordinators, L1 classrooms with class teachers, and students.
+  // Classes 5 to 10 only: Playgroup to Class 4 are too young to report issues themselves.
   const sections = [
-    ['Junior', ['3-A', '4-A']],
-    ['Middle', ['6-A', '7-B']],
+    ['Primary', ['5-A']],
+    ['Middle', ['6-A', '7-B', '8-A']],
     ['Senior', ['9-A', '10-A']],
   ];
   for (const [sectionName, rooms] of sections) {

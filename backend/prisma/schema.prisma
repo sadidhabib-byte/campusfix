@@ -83,7 +83,7 @@ model User {
 
 model Section {
   id            Int         @id @default(autoincrement())
-  name          String      @unique // e.g. Junior, Middle, Senior
+  name          String      @unique // e.g. Primary, Middle, Senior
   coordinatorId Int?
   coordinator   User?       @relation("SectionCoordinator", fields: [coordinatorId], references: [id])
   classrooms    Classroom[]
