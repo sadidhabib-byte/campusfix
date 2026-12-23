@@ -72,8 +72,8 @@ export default {
   'Sign in': 'প্রবেশ করুন',
   'Server:': 'সার্ভার:',
   Change: 'বদলান',
-  'Pilot demo accounts': 'ডেমো অ্যাকাউন্ট',
-  'Click one to fill the form. Password for all:': 'ফর্ম পূরণ করতে একটিতে চাপুন। সবার পাসওয়ার্ড:',
+  'Test accounts': 'পরীক্ষার অ্যাকাউন্ট',
+  'Click one to fill the form. Test password:': 'ফর্ম পূরণ করতে একটিতে চাপুন। পরীক্ষার পাসওয়ার্ড:',
   'That does not look like an address. Example: {example}': 'এটি ঠিকানার মতো দেখাচ্ছে না। উদাহরণ: {example}',
   'No CampusFix server answered at {url}. Is the laptop on the same Wi-Fi, and is the server running?':
     '{url} ঠিকানায় কোনো CampusFix সার্ভার সাড়া দেয়নি। ল্যাপটপটি কি একই ওয়াই-ফাইতে আছে, আর সার্ভার কি চালু আছে?',

@@ -78,7 +78,8 @@ model); the office PC that is on all day is ideal. It costs nothing beyond that 
 Do steps 1–5 above first, then:
 
 1. **Turn off demo mode.** Open `backend\.env` in Notepad and change `DEMO_MODE=1` to `DEMO_MODE=0`. This removes the
-   yellow bar, whose **Reset demo** button would otherwise erase real reports.
+   yellow bar, whose **Reset demo** button would otherwise erase real reports. If the file has `SHOW_LOGINS=1`, change it
+   to `SHOW_LOGINS=0` too: it lists every account on the login page, for testing only.
 2. **Replace the demo accounts.** Start CampusFix, log in as `admin` (password `campusfix123`) and:
    - **Admin → Users → Reset password** for `admin` first. Everyone can read the demo password on the login page and
      in this file.

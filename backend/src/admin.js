@@ -28,6 +28,9 @@ const USER_INCLUDE = {
   department: { select: { name: true } },
 };
 
+// Class 5, 6 … 10 in number order, not text order (where "10" comes before "5")
+const byClassName = (a, b) => a.name.localeCompare(b.name, 'en', { numeric: true });
+
 // Everything the admin forms need
 admin.get('/structure', async (req, res) => {
   const [classrooms, sections, departments, users, sla] = await Promise.all([
@@ -37,6 +40,7 @@ admin.get('/structure', async (req, res) => {
     prisma.user.findMany({ orderBy: [{ role: 'asc' }, { loginId: 'asc' }], include: USER_INCLUDE }),
     prisma.slaPolicy.findMany(),
   ]);
+  classrooms.sort(byClassName);
   res.json({
     classrooms, sections, departments,
     users: users.map(userRow),

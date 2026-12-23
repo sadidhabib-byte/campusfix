@@ -24,7 +24,7 @@ export function createApp() {
 
   // Liveness: does not touch the database, so CI can run it without Postgres.
   app.get('/api/health', (req, res) => {
-    res.json({ status: 'ok', service: 'campusfix-api', time: new Date().toISOString(), demoMode: config.demoMode });
+    res.json({ status: 'ok', service: 'campusfix-api', time: new Date().toISOString(), demoMode: config.demoMode, showLogins: config.showLogins });
   });
 
   // Readiness: confirms the database is reachable and seeded.

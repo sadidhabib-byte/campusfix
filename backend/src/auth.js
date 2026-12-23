@@ -65,4 +65,15 @@ authRouter.post('/login', async (req, res) => {
   res.json({ token, user: publicUser(user) });
 });
 
+// Quick-login list for testing (SHOW_LOGINS=1 or DEMO_MODE=1): IDs and roles only, never passwords
+authRouter.get('/logins', async (req, res) => {
+  if (!config.showLogins) throw httpError(404, 'Not found.');
+  const users = await prisma.user.findMany({
+    where: { isActive: true },
+    orderBy: [{ role: 'asc' }, { loginId: 'asc' }],
+    select: { loginId: true, role: true },
+  });
+  res.json(users);
+});
+
 authRouter.get('/me', requireAuth, (req, res) => res.json(publicUser(req.user)));

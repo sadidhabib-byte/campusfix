@@ -34,6 +34,11 @@ if ((Test-Path $envFile) -and (Select-String -Path $envFile -Pattern '^\s*DEMO_M
   Write-Host 'WARNING: demo mode is on. Anyone can press "Reset demo" and erase real reports.' -ForegroundColor Yellow
   Write-Host '  For real use, open backend\.env in Notepad and change DEMO_MODE=1 to DEMO_MODE=0.' -ForegroundColor Yellow
 }
+if ((Test-Path $envFile) -and (Select-String -Path $envFile -Pattern '^\s*SHOW_LOGINS\s*=\s*1' -Quiet)) {
+  Write-Host ''
+  Write-Host 'WARNING: the login page lists every account (SHOW_LOGINS=1), on every phone and PC.' -ForegroundColor Yellow
+  Write-Host '  For real use, open backend\.env in Notepad and change SHOW_LOGINS=1 to SHOW_LOGINS=0.' -ForegroundColor Yellow
+}
 $sleep = powercfg /query SCHEME_CURRENT SUB_SLEEP STANDBYIDLE 2>$null | Select-String 'Current AC Power Setting Index: 0x([0-9a-f]+)'
 if ($sleep -and [Convert]::ToInt32($sleep.Matches[0].Groups[1].Value, 16) -ne 0) {
   Write-Host ''

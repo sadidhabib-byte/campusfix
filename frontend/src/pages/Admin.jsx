@@ -96,6 +96,8 @@ function AddUser({ data, reload }) {
     }
   }
 
+  // "Class 5" rather than a bare "5", so it also reads well in Bangla (শ্রেণি ৫)
+  const classes = data.classrooms.map((c) => ({ ...c, name: `Class ${c.name}` }))
   const select = (key, label, options, required) => (
     <label className="block text-sm font-medium">
       {label}{required && ' *'}
@@ -118,8 +120,8 @@ function AddUser({ data, reload }) {
           </select>
         </label>
         <label className="block text-sm font-medium">{t('Password')} *<input type="text" value={form.password} onChange={set('password')} className={`mt-1 ${fieldClass}`} placeholder={t('6+ characters')} /></label>
-        {form.role === 'STUDENT' && select('classroomId', t('Class'), data.classrooms, true)}
-        {form.role === 'TEACHER' && select('classroomId', t('Class teacher of'), data.classrooms)}
+        {form.role === 'STUDENT' && select('classroomId', t('Class'), classes, true)}
+        {form.role === 'TEACHER' && select('classroomId', t('Class teacher of'), classes)}
         {form.role === 'COORDINATOR' && select('sectionId', t('Coordinator of'), data.sections)}
         {form.role === 'DEPT_STAFF' && select('departmentId', t('Department'), data.departments, true)}
       </div>

@@ -18,7 +18,12 @@ api.get('/meta', async (req, res) => {
     prisma.slaPolicy.findMany(),
   ]);
   res.json({
-    locations: locations.map((l) => ({ id: l.id, name: l.room, classroom: l.classroom?.name ?? null })),
+    // Classrooms first in number order (Class 5 … Class 10), then shared rooms as created
+    locations: locations
+      .map((l) => ({ id: l.id, name: l.room, classroom: l.classroom?.name ?? null }))
+      .sort((a, b) => (!a.classroom || !b.classroom
+        ? Number(!a.classroom) - Number(!b.classroom)
+        : a.classroom.localeCompare(b.classroom, 'en', { numeric: true }))),
     categories,
     departments,
     deadlines: Object.fromEntries(sla.map((p) => [p.priority, p.hoursPerLevel])),

@@ -88,13 +88,15 @@ export function useDebounced(value, ms = 500) {
   return settled
 }
 
-// Whether the server runs with DEMO_MODE=1: the demo accounts and demo controls are shown only then
-export function useDemoMode() {
-  const [on, setOn] = useState(false)
+// The server's switches from /health: demoMode (DEMO_MODE=1) and showLogins (SHOW_LOGINS=1)
+export function useServerFlags() {
+  const [flags, setFlags] = useState({ demoMode: false, showLogins: false })
   useEffect(() => {
     api('/health')
-      .then((d) => setOn(Boolean(d.demoMode)))
+      .then((d) => setFlags({ demoMode: Boolean(d.demoMode), showLogins: Boolean(d.showLogins) }))
       .catch(() => {})
   }, [])
-  return on
+  return flags
 }
+
+export const useDemoMode = () => useServerFlags().demoMode

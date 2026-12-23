@@ -10,6 +10,9 @@ export const config = {
   escalationIntervalMs: Number(process.env.ESCALATION_INTERVAL_MS || 30000),
   // Demo controls (fast-forward the clock, reset sample data) for presenting the pilot. Never on in production.
   demoMode: process.env.DEMO_MODE === '1',
+  // Login page lists every active account (ID and role) for quick testing. Anyone who can open the page sees the
+  // list, so it is for testing only; demo mode turns it on as well.
+  showLogins: process.env.SHOW_LOGINS === '1' || process.env.DEMO_MODE === '1',
   // Built website to serve on the same port (npm run build in frontend/); unset to serve the API only
   frontendDist: process.env.FRONTEND_DIST ?? fileURLToPath(new URL('../../frontend/dist', import.meta.url)),
   // Daily database backups (backup.js): the folder, or "off"; a synced folder (Google Drive, OneDrive) keeps a copy

@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { HOME_BY_ROLE, ROLE_LABELS } from '../auth/roles.js'
-import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '../demoAccounts.js'
-import { getServer, isNativeApp, useDemoMode } from '../api.js'
+import { DEMO_PASSWORD } from '../demoAccounts.js'
+import { api, getServer, isNativeApp, useServerFlags } from '../api.js'
 import { fieldClass } from '../components/ui.jsx'
 import { LangSwitch, useT } from '../i18n/index.jsx'
 import { message } from '../i18n/server.js'
@@ -16,7 +16,12 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
-  const demoMode = useDemoMode()
+  // Quick-login list (SHOW_LOGINS=1 or DEMO_MODE=1 on the server): the accounts that exist right now
+  const { showLogins } = useServerFlags()
+  const [accounts, setAccounts] = useState([])
+  useEffect(() => {
+    if (showLogins) api('/auth/logins').then(setAccounts).catch(() => {})
+  }, [showLogins])
 
   if (user) return <Navigate to={HOME_BY_ROLE[user.role]} replace />
 
@@ -64,14 +69,14 @@ export default function Login() {
         )}
       </form>
 
-      {demoMode && (
+      {showLogins && accounts.length > 0 && (
       <aside className="w-full max-w-sm rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm">
-        <h2 className="font-semibold text-amber-900">{t('Pilot demo accounts')}</h2>
+        <h2 className="font-semibold text-amber-900">{t('Test accounts')}</h2>
         <p className="mt-1 text-amber-800">
-          {t('Click one to fill the form. Password for all:')} <code className="font-semibold">{DEMO_PASSWORD}</code>
+          {t('Click one to fill the form. Test password:')} <code className="font-semibold">{DEMO_PASSWORD}</code>
         </p>
-        <ul className="mt-3 space-y-1">
-          {DEMO_ACCOUNTS.map(([id, role]) => (
+        <ul className="mt-3 max-h-[60vh] space-y-1 overflow-y-auto">
+          {accounts.map(({ loginId: id, role }) => (
             <li key={id}>
               <button type="button" onClick={() => fill(id)} className="flex w-full justify-between gap-2 rounded-md px-2 py-1.5 text-left hover:bg-amber-100">
                 <span className="font-mono">{id}</span>
