@@ -127,12 +127,12 @@ As a student, I want to support an issue that affects me too. (Replaces CF-16.)
 - [ ] One per user, undo allowed
 - [ ] Count shown
 
-### PB-15 AI moderation flag · 3 pts · Sprint 4 · Tawsif Ahmed · Planned
+### PB-15 AI moderation flag · 3 pts · Sprint 4 · Tawsif Ahmed · Done
 
 As a admin, I want spam and abuse flagged for me to review. (Replaces CF-23, CF-28.)
 
-- [ ] AI flags only
-- [ ] Admin approves or hides
+- [x] AI flags only (rule-based check in the AI service, /moderate)
+- [x] Admin approves or hides (Admin → Moderation)
 
 ### PB-16 Rate the fix · 2 pts · Sprint 4 · Syed Ashfaq Shafin · Planned
 
@@ -161,11 +161,21 @@ As a teacher, I want an email when an issue reaches my queue. (Replaces CF-42.)
 - [ ] New item and escalation
 - [ ] Can be turned off
 
+### PB-20 English / Bangla interface · 3 pts · Sprint 4 · Done
+
+As a student at a Bangla-medium school, I want to use CampusFix in Bangla. (Moved up from Won't, which listed it as CF-38, at the school's request.)
+
+- [x] English / বাংলা switch in the header and on the login page, remembered on each device; phones set to Bangla start in Bangla
+- [x] Every screen, status, notification, timeline note and error message in Bangla, with Bangla digits and dates
+- [x] Room, category and department names translated; what people type is shown as written
+- [x] Bangla reports skip the English-only AI model: keyword rules suggest the category, shared words find duplicates
+- [x] `npm run i18n:check` lists any phrase without Bangla
+- [ ] A Bangla-speaking teacher reviews the wording
+
 ## Won't (this release)
 
 - Parent accounts
 - SMS alerts
 - Multi-school
-- Bangla interface
 - Open-issues feed
 - Anonymous reports

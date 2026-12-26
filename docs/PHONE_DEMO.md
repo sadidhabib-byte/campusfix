@@ -14,6 +14,13 @@ it does is saved on the laptop.
 3. Open **CampusFix**. The first time it asks for the **server address**: type the address the laptop printed,
    e.g. `192.168.68.111:4000`. It is remembered; tap **Change** under the Sign in button when the network changes.
 
+## Photos from the phone
+
+On a phone, the report form has **📷 Take photo** (opens the camera) and **🖼️ Choose photo** (gallery). The
+department's **Mark resolved** form has the same buttons for a proof photo. The first time, the Android app asks
+for camera permission: allow it. Photos are shrunk on the phone to about 300 KB before upload, and appear at once
+on the laptop (tap or click a photo to see it full size). A page refreshes by itself when a new notification arrives.
+
 ## One-time: allow port 4000 through Windows Firewall
 
 1. Click Start, type **PowerShell**, right-click **Windows PowerShell** → **Run as administrator** → **Yes**.
@@ -45,3 +52,11 @@ Tip: open the same address on the laptop too. Report from the phone as a student
 - **University Wi-Fi:** many campus networks block devices from reaching each other. Use a phone hotspot or the
   laptop's Mobile Hotspot (Settings → Network → Mobile hotspot) and connect both devices to it.
 - **Check from the laptop:** `http://<the address>:4000/api/health` should show `"status":"ok"`.
+
+## English and Bangla
+
+Tap **বাংলা** in the header (or on the login page) to switch the whole app to Bangla; tap **English** to switch back.
+Each phone and browser remembers its own choice, and a phone set to Bangla starts in Bangla. Reports can be typed in
+either language. The AI model reads English only, so for a Bangla report the category comes from Bangla keywords
+and duplicates are found by shared words; the form says so.
+

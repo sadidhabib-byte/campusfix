@@ -108,3 +108,26 @@ test('rejecting needs a reason', async () => {
   const ok = await as('teacher-7-b').post(`/api/issues/${res.body.code}/reject`, { reason: 'Test message' });
   assert.equal(ok.body.status, 'REJECTED');
 });
+
+test('photos: only images are accepted, and proof of the fix is kept apart', async () => {
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const bad = await as('s-7-b-1').post('/api/issues', { title: 'Broken door', description: 'Hinge snapped', photos: ['javascript:alert(1)'] });
+  assert.equal(bad.status, 400);
+  assert.equal((await as('s-7-b-1').post('/api/issues', { title: 'Broken door', description: 'Hinge snapped', photos: [png, png, png, png] })).status, 400);
+
+  const res = await as('s-7-b-1').post('/api/issues', { title: 'Broken door handle', description: 'Hinge snapped', photos: [png] });
+  assert.equal(res.status, 201);
+  const { code } = res.body;
+  assert.deepEqual(res.body.photos, [png]);
+  assert.deepEqual(res.body.proofPhotos, []);
+
+  const maintenance = (await as('s-7-b-1').get('/api/meta')).body.departments.find((d) => d.name === 'Maintenance').id;
+  await as('teacher-7-b').post(`/api/issues/${code}/forward`);
+  await as('coord-middle').post(`/api/issues/${code}/assign`, { departmentId: maintenance });
+  await as('staff-maint').post(`/api/issues/${code}/start`);
+  assert.equal((await as('staff-maint').post(`/api/issues/${code}/resolve`, { proof: 'not a photo' })).status, 400);
+  const done = await as('staff-maint').post(`/api/issues/${code}/resolve`, { proof: png });
+  assert.equal(done.body.status, 'RESOLVED');
+  assert.deepEqual(done.body.photos, [png], 'the reporter sees their own photo…');
+  assert.deepEqual(done.body.proofPhotos, [png], '…and the proof of the fix separately');
+});

@@ -4,7 +4,8 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 
 export default [
-  { ignores: ['dist'] },
+  // android/ holds copies of the built website made by Capacitor and Gradle, not source code
+  { ignores: ['dist', 'android'] },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {

@@ -26,6 +26,13 @@ Demo script: log in as `s-7-b-1` and report "Ceiling fan in Class 7-B is sparkin
 | [ai-service/](ai-service/) | Category, priority, duplicates, moderation | Python 3.12, FastAPI, sentence-transformers | 8000 |
 | [docs/](docs/) | [SRS](docs/SRS.md), [ERD](docs/ERD.md), [API contract](docs/openapi.yaml), slides | | |
 
+## Quick start on Windows
+
+Install [Node.js](https://nodejs.org) LTS, then double-click **`Start CampusFix.bat`**. It sets everything up on the
+first run, including its own PostgreSQL (no install or admin rights), and opens <http://localhost:4000>.
+`setup-ai.ps1` adds the AI model. For a school PC, `Install auto-start.bat` starts it at every log-in, and it backs
+itself up daily (`backups/`, restore with `restore-campusfix.ps1`). Full guide: [docs/SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md).
+
 ## Run it locally
 
 Prerequisites: Node 20+, Python 3.12, and PostgreSQL 17 running on port 5432.
@@ -56,9 +63,9 @@ The seed creates demo accounts for the school structure. Every one uses the pass
 
 | Login ID | Role |
 | --- | --- |
-| `s-7-b-1`, `s-7-b-2` … | Students (two per class: 3-A, 4-A, 6-A, 7-B, 9-A, 10-A) |
+| `s-7-b-1`, `s-7-b-2` … | Students (two per class: 5-A, 6-A, 7-B, 8-A, 9-A, 10-A) |
 | `teacher-7-b` … | Class Teacher (L1) of that class |
-| `coord-junior`, `coord-middle`, `coord-senior` | Section Coordinators (L2) |
+| `coord-primary`, `coord-middle`, `coord-senior` | Section Coordinators (L2) |
 | `head-maint`, `staff-maint`, `head-it`, `staff-it`, `head-admin`, `staff-admin` | Departments (L3) |
 | `principal`, `admin` | Oversight and administration |
 

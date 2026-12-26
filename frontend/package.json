@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "e2e:demo": "node e2e/demo-flow.cjs"
+    "e2e:demo": "node e2e/demo-flow.cjs",
+    "i18n:check": "node scripts/i18n-check.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",

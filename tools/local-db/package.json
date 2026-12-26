@@ -1,0 +1,14 @@
+{
+  "name": "campusfix-local-db",
+  "private": true,
+  "description": "PostgreSQL 17 that runs from this folder, so a Windows PC needs no database install or admin rights",
+  "type": "module",
+  "scripts": {
+    "start": "node db.mjs start",
+    "stop": "node db.mjs stop",
+    "status": "node db.mjs status"
+  },
+  "dependencies": {
+    "@embedded-postgres/windows-x64": "17.12.0-beta.19"
+  }
+}
